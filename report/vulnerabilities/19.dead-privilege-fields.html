@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Privilege Fields</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>19</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 19 of 20</span><i></i><span>Misleading security surface</span></p>
+<h1>Privilege and moderation fields that look like authorization but enforce nothing</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 4 out of 10, low" style="color:var(--k3)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">4</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="66" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="78" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k3)">Low</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Misleading security surface / unused attack surface</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">server/src/models/user.model.ts:48-53</span></dd></div>
+<div class="r"><dt>Keep two</dt><dd><code>isSuspended</code> and <code>isDeactivated</code> <strong>stay</strong> — five call sites read them and <a href="17.auth-middleware-ignores-account-status.html">V17</a> adds a sixth. Removing them silently disables working guards.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p>The user schema declares a moderation and privilege system:</p>
+
+<div class="cw"><span class="lg">ts · server/src/models/user.model.ts:48-53</span><pre><code>isDeactivated:    { type: Boolean, default: <i class="k">false</i> },
+isAdmin:          { type: Boolean, default: <i class="k">false</i> },
+isSuspended:      { type: Boolean, default: <i class="k">false</i> },
+suspensionStart:  { type: Date, default: <i class="k">null</i> },
+suspensionEnd:    { type: Date, default: <i class="k">null</i> },
+suspensionReason: { type: String, default: <i class="s">""</i> },
+suspendedBy:      { type: mongoose.Schema.Types.ObjectId, ref: <i class="s">"User"</i> },</code></pre></div>
+
+<p><strong>Nothing implements it.</strong> There is no admin route, no <code>requireAdmin</code> middleware, no suspension endpoint, no moderation UI. <code>grep -rn "isAdmin" server/src/</code> returns exactly one hit: the schema declaration.</p>
+
+<figure><svg viewBox="0 0 900 320" role="img" aria-label="Of seven declared fields only two are actually used; isAdmin is written by nothing and read by nothing, and the four suspension detail fields are entirely unreferenced">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Every reference in the codebase, checked</text>
+
+<text x="0" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">FIELD</text>
+<text x="240" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">WRITTEN BY</text>
+<text x="520" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">READ BY</text>
+<text x="790" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">VERDICT</text>
+
+<rect x="0" y="48" width="900" height="34" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="14" y="69" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">isDeactivated</text>
+<text x="240" y="69" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">deactivateUser · reactivateUser · loginUser</text>
+<text x="520" y="69" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">login, refresh, 4 read filters</text>
+<text x="790" y="69" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--accent)">KEEP</text>
+
+<rect x="0" y="86" width="900" height="34" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="14" y="107" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">isSuspended</text>
+<text x="240" y="107" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k5)">nothing</text>
+<text x="520" y="107" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">login, refresh, 4 read filters</text>
+<text x="790" y="107" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--accent)">KEEP</text>
+
+<rect x="0" y="124" width="900" height="34" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="14" y="145" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--k9)">isAdmin</text>
+<text x="240" y="145" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="520" y="145" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="790" y="145" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--k9)">REMOVE</text>
+
+<rect x="0" y="162" width="900" height="30" rx="2" fill="none" stroke="var(--rule2)" stroke-width="1"/>
+<text x="14" y="181" style="font-family:var(--mono);font-size:10px" fill="var(--soft)">suspensionStart</text>
+<text x="240" y="181" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="520" y="181" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="790" y="181" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">REMOVE</text>
+
+<rect x="0" y="196" width="900" height="30" rx="2" fill="none" stroke="var(--rule2)" stroke-width="1"/>
+<text x="14" y="215" style="font-family:var(--mono);font-size:10px" fill="var(--soft)">suspensionEnd</text>
+<text x="240" y="215" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="520" y="215" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="790" y="215" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">REMOVE</text>
+
+<rect x="0" y="230" width="900" height="30" rx="2" fill="none" stroke="var(--rule2)" stroke-width="1"/>
+<text x="14" y="249" style="font-family:var(--mono);font-size:10px" fill="var(--soft)">suspensionReason</text>
+<text x="240" y="249" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="520" y="249" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="790" y="249" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">REMOVE</text>
+
+<rect x="0" y="264" width="900" height="30" rx="2" fill="none" stroke="var(--rule2)" stroke-width="1"/>
+<text x="14" y="283" style="font-family:var(--mono);font-size:10px" fill="var(--soft)">suspendedBy</text>
+<text x="240" y="283" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="520" y="283" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">nothing</text>
+<text x="790" y="283" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">REMOVE</text>
+
+<text x="0" y="314" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Note row 2: <tspan font-family="var(--mono)" font-size="10px">isSuspended</tspan> is written by nothing and read by six places. That is not dead — it is a working kill switch you set by hand in the database.</text>
+</svg><figcaption>The two rows marked KEEP are the reason this document and <a href="17.auth-middleware-ignores-account-status.html">V17</a> have to be read together. <b>“Nothing writes it” is not the same as “nothing depends on it”</b> — removing <code>isSuspended</code> would silently disable six existing guards while looking like a tidy-up.</figcaption></figure>
+
+<p>The one near-miss is <span class="src">getUserChannelProfile.ts:10</span>, which reads a query parameter named <code>adminId</code>:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">const</i> adminId = req.query.adminId <i class="k">as</i> string;   <i class="c">// used at line 55 as the VIEWER's id</i></code></pre></div>
+
+<p>The name suggests privilege. It is not — it is used to compute whether that viewer subscribes to the channel. It is the same caller-supplied-identity pattern documented in <a href="07.unauthenticated-write-to-any-users-watch-history.html">V07</a>, wearing a misleading name. Renaming it to <code>viewerId</code> costs nothing and removes a genuine source of confusion about whether this endpoint has an authorization check.</p>
+
+<h2>Why it matters</h2>
+
+<p>This is not exploitable today. <code>isAdmin</code> grants nothing because nothing reads it. That is why the rank is 4. The reasons it is still worth acting on:</p>
+
+<ol>
+<li><strong>It is exposed publicly right now.</strong> <code>GET /api/v1/users/profile/:userId</code> is unauthenticated and returns the whole document minus password and refresh token (see <a href="08.user-object-overexposure.html">V08</a>). So <code>isAdmin</code>, <code>isSuspended</code>, and <code>suspensionReason</code> are world-readable. Publishing “here is which account is the admin” is free reconnaissance, and <code>suspensionReason</code> — a moderator's free-text note about a user — being public is a problem the moment it is ever populated.</li>
+<li><strong>Half-built authorization reads as real authorization.</strong> Someone reviewing this schema, including you in six months, will reasonably assume there is an admin system. The failure mode is writing a feature that trusts <code>isAdmin</code> without checking whether anything validates it.</li>
+<li><strong>The update paths are close to it.</strong> See below.</li>
+</ol>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="The username update handler is one refactor away from spreading the request body into the update, which would let a user set isAdmin on themselves">
+<defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">One careless refactor away</text>
+
+<rect x="0" y="30" width="420" height="76" rx="3" fill="var(--surface2)" stroke="var(--k5)" stroke-width="1.4"/>
+<text x="16" y="52" style="font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em" fill="var(--k5)">TODAY · newUsernameUpdate.ts</text>
+<text x="16" y="76" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">findByIdAndUpdate(id, { $set: { username } })</text>
+<text x="16" y="95" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">one field, named explicitly — safe by accident of style</text>
+
+<line x1="422" y1="68" x2="472" y2="68" stroke="var(--k9)" stroke-width="1.6" marker-end="url(#ma)"/>
+<text x="447" y="58" text-anchor="middle" style="font-family:var(--ui);font-size:9px;font-weight:600" fill="var(--k9)">“let's</text>
+<text x="447" y="88" text-anchor="middle" style="font-family:var(--ui);font-size:9px;font-weight:600" fill="var(--k9)">generalise it”</text>
+
+<rect x="480" y="30" width="420" height="76" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="496" y="52" style="font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">ONE EDIT LATER</text>
+<text x="496" y="76" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--k9)">findByIdAndUpdate(id, { $set: req.body })</text>
+<text x="496" y="95" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">looks cleaner, reviews fine, ships</text>
+
+<line x1="690" y1="106" x2="690" y2="128" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ma)"/>
+
+<rect x="480" y="132" width="420" height="56" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="496" y="154" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--k9)">PATCH /users/username  {"isAdmin": true}</text>
+<text x="496" y="176" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">self-service privilege escalation</text>
+
+<text x="0" y="222" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The lesson generalises past this one field: <tspan font-weight="600" fill="var(--ink)">every privilege-granting field on a user document is a field that mass assignment can reach.</tspan></text>
+<text x="0" y="238" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Which is why the recommendation at the bottom of this page is a separate collection, not a better-guarded boolean.</text>
+</svg><figcaption>Nothing is wrong with the code on the left. The point is that it is <em>one edit</em> from the code on the right, and that edit is the kind a reviewer waves through as a simplification. <b>Keeping privilege off the user document removes the possibility rather than relying on nobody making that edit.</b></figcaption></figure>
+
+<h2>The fix</h2>
+
+<h3>Remove the unused fields</h3>
+
+<div class="cw"><span class="lg">ts · server/src/models/user.model.ts</span><pre><code><i class="k">const</i> schema = {
+  username:      { type: String, required: <i class="k">true</i>, unique: <i class="k">true</i>, trim: <i class="k">true</i>, index: <i class="k">true</i> },
+  email:         { type: String, required: <i class="k">true</i>, unique: <i class="k">true</i>, lowercase: <i class="k">true</i>, trim: <i class="k">true</i> },
+  fullname:      { type: String, required: <i class="k">true</i>, trim: <i class="k">true</i>, index: <i class="k">true</i> },
+  avatar:        { type: String },
+  coverImage:    { type: String },
+  watchHistory:  [{ type: mongoose.Schema.Types.ObjectId, ref: <i class="s">"Video"</i> }],
+  password:      { type: String, required: [<i class="k">true</i>, <i class="s">"PASSWORD IS REQUIRED"</i>] },
+  refreshToken:  { type: String, default: <i class="s">""</i> },
+  avatarPublicId:      { type: String },
+  CoverImagePublicId:  { type: String },
+
+  <i class="ok">isDeactivated: { type: Boolean, default: false },</i>
+  <i class="ok">isSuspended:   { type: Boolean, default: false },</i>
+
+  <i class="c">// removed: isAdmin, suspensionStart, suspensionEnd, suspensionReason, suspendedBy</i>
+};</code></pre></div>
+
+<p><strong>Keep <code>isSuspended</code>.</strong> Five call sites already read it, and <a href="17.auth-middleware-ignores-account-status.html">V17</a> adds another. Removing the boolean would silently disable those guards. It is a working kill switch you can set manually in the database; that is genuinely useful even without a UI.</p>
+
+<p><strong>Keep <code>isDeactivated</code>.</strong> Fully implemented and user-facing.</p>
+
+<p><strong>Remove the rest.</strong> <code>isAdmin</code> grants nothing and advertises a target. The four <code>suspension*</code> detail fields are metadata for a workflow that does not exist.</p>
+
+<h3>Clean up the type definitions</h3>
+
+<p><span class="src">server/src/constants/ModelTypes.ts</span> declares <code>UserThisType</code>. Remove the corresponding properties there, then run <code>npx tsc --noEmit</code> in <span class="src">server/</span>, and any remaining reference becomes a compile error.</p>
+
+<h3>Backfill existing documents</h3>
+
+<p>Removing fields from a Mongoose schema does not remove them from stored documents. Mongoose ignores them on read, but they remain in the database and will still be returned by any aggregation using <code>$project</code> with explicit inclusion, or by <code>.lean()</code> queries. Clean them up:</p>
+
+<div class="cw"><span class="lg">js · run once in mongosh</span><pre><code>db.users.updateMany({}, {
+  $unset: {
+    isAdmin: <i class="s">""</i>,
+    suspensionStart: <i class="s">""</i>,
+    suspensionEnd: <i class="s">""</i>,
+    suspensionReason: <i class="s">""</i>,
+    suspendedBy: <i class="s">""</i>,
+  }
+});</code></pre></div>
+
+<h3>Rename the misleading parameter</h3>
+
+<div class="cw"><span class="lg">ts · getUserChannelProfile.ts</span><pre><code><i class="k">const</i> viewerId = req.query.viewerId <i class="k">as</i> string;   <i class="c">// was: adminId</i></code></pre></div>
+
+<p>Update the client caller in <span class="src">useFetchUserChannelProfile.ts</span>. Better still, drop the query parameter entirely and read <code>req.user?._id</code> — see <a href="../suggestions/05.optional-auth-middleware.html">S05</a>, which removes this whole pattern.</p>
+
+<h3>If you build admin features later</h3>
+
+<p>Do not reintroduce a boolean on the user document. Use a separate collection:</p>
+
+<div class="cw"><span class="lg">ts · server/src/models/role.model.ts</span><pre><code><i class="k">const</i> roleSchema = <i class="k">new</i> mongoose.Schema({
+  user: { type: Schema.Types.ObjectId, ref: <i class="s">"User"</i>, required: <i class="k">true</i>, index: <i class="k">true</i> },
+  role: { type: String, enum: [<i class="s">"admin"</i>, <i class="s">"moderator"</i>], required: <i class="k">true</i> },
+  grantedBy: { type: Schema.Types.ObjectId, ref: <i class="s">"User"</i>, required: <i class="k">true</i> },
+  grantedAt: { type: Date, default: Date.now },
+}, { timestamps: <i class="k">true</i> });
+
+roleSchema.index({ user: <i class="n">1</i>, role: <i class="n">1</i> }, { unique: <i class="k">true</i> });</code></pre></div>
+
+<p>Three properties this gets you that a boolean does not: <strong>privilege cannot be reached by mass assignment</strong> on the user document; granting is <strong>auditable</strong> (who, when); and adding a third role does not require a schema migration.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><a href="17.auth-middleware-ignores-account-status.html">V17</a> adds <code>isSuspended</code> and <code>isDeactivated</code> checks to the auth middleware. <strong>That document depends on both booleans surviving.</strong> The removal list here deliberately excludes them. If you read only one of these two documents, read that one first.</li>
+<li><a href="08.user-object-overexposure.html">V08</a> stops these fields being served publicly via the allowlist projection. That is the fix that matters for the exposure; this document removes the fields so the question stops arising. Both are worth doing — the allowlist protects <code>email</code> and <code>watchHistory</code>, which are staying.</li>
+<li><a href="../suggestions/20.remove-dead-code.html">S20</a> tracks this alongside the other dead code (<code>if (0)</code> in <code>deleteUser</code>, unrouted <code>makingURLsecure</code>, unused <span class="src">mail.service.ts</span>, the <code>/test</code> route).</li>
+<li><a href="../suggestions/05.optional-auth-middleware.html">S05</a> removes the <code>adminId</code>/<code>userId</code> query parameters entirely, superseding the rename above.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="18.cors-allows-requests-with-no-origin.html"><span class="d">Previous</span><span class="t">V18 · CORS allows requests with no Origin</span></a>
+<a class="nx" href="20.silent-authorization-failures.html"><span class="d">Next</span><span class="t">V20 · Operations report success when the write did not happen</span></a>
+</nav>
+</div></body></html>

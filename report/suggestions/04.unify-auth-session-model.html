@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unified Session Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>04</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 04 of 22</span><i></i><span>Auth &amp; identity</span></p>
+<h1>One session model: one shape, one bootstrap endpoint, cookie-only tokens</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 8 out of 10, high impact" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">8</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">High impact</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: medium.</strong> Three server controllers, the auth context, and every consumer of <code>user</code></dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">loginUser.ts</span> · <span class="src">refreshAccessToken.ts</span> · new <code>GET /users/me</code> · <span class="src">AuthContextProvider.tsx</span></dd></div>
+<div class="r"><dt>Closes</dt><dd><a href="../vulnerabilities/16.tokens-returned-in-response-body.html">V16</a>, and it is the <strong>prerequisite for</strong> <a href="14.fix-refresh-token-rotation-race.html">S14</a> — that document's grace window assumes bootstrap no longer runs through <code>/refresh-token</code>.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<p>Three endpoints establish a session, and all three return a <em>different shape</em> into the same React Query cache key.</p>
+
+<figure><svg viewBox="0 0 900 320" role="img" aria-label="Three endpoints return three different response shapes into one cache key, and three concrete bugs follow directly from that">
+<defs><marker id="sh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three shapes, one cache key</text>
+
+<rect x="0" y="30" width="330" height="40" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="48" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">POST /users/login</text>
+<text x="12" y="63" style="font-family:var(--mono);font-size:9px" fill="var(--k9)">{ user, accessToken, refreshToken, loggedIn }</text>
+<text x="300" y="55" text-anchor="end" style="font-family:var(--ui);font-size:9px;font-weight:600" fill="var(--accent)">cookies ✓</text>
+
+<rect x="0" y="76" width="330" height="40" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="94" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">POST /users/refresh-token</text>
+<text x="12" y="109" style="font-family:var(--mono);font-size:9px" fill="var(--k9)">{ user }</text>
+<text x="300" y="101" text-anchor="end" style="font-family:var(--ui);font-size:9px;font-weight:600" fill="var(--accent)">cookies ✓</text>
+
+<rect x="0" y="122" width="330" height="40" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.6"/>
+<text x="12" y="140" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">POST /users/register</text>
+<text x="12" y="155" style="font-family:var(--mono);font-size:9px" fill="var(--k9)">the user document, unwrapped</text>
+<text x="300" y="147" text-anchor="end" style="font-family:var(--ui);font-size:9px;font-weight:700" fill="var(--k9)">NO cookies</text>
+
+<line x1="336" y1="96" x2="392" y2="96" stroke="var(--k9)" stroke-width="1.8" marker-end="url(#sh)"/>
+
+<rect x="400" y="72" width="230" height="48" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="515" y="94" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--k9)">["currentUser"]</text>
+<text x="515" y="111" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">one key, three shapes</text>
+
+<line x1="632" y1="96" x2="676" y2="96" stroke="var(--k9)" stroke-width="1.8" marker-end="url(#sh)"/>
+
+<rect x="684" y="30" width="216" height="40" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="696" y="48" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">1 · token vanishes on reload</text>
+<text x="696" y="63" style="font-family:var(--ui);font-size:9px" fill="var(--soft)">Logout.tsx reads undefined</text>
+
+<rect x="684" y="76" width="216" height="40" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="696" y="94" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">2 · register does not log in</text>
+<text x="696" y="109" style="font-family:var(--ui);font-size:9px" fill="var(--soft)">app renders “logged in”, no session</text>
+
+<rect x="684" y="122" width="216" height="40" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="696" y="140" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">3 · bootstrap rotates tokens</text>
+<text x="696" y="155" style="font-family:var(--ui);font-size:9px" fill="var(--soft)">every page load — see S14</text>
+
+<rect x="0" y="184" width="900" height="66" rx="3" fill="var(--surface2)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="16" y="206" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">Bug 2 in full, because it is the surprising one:</text>
+<text x="16" y="226" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">onSuccess: (data) =&gt; login(data)   ← `data` is the whole envelope {statusCode, data, message, success}</text>
+<text x="16" y="242" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">So <tspan font-family="var(--mono)">["currentUser"]</tspan> becomes an envelope, <tspan font-family="var(--mono)">user.user</tspan> is undefined, the app renders as logged in — and the next authenticated request 401s.</text>
+
+<text x="0" y="280" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Underneath all three: <tspan font-family="var(--mono)" font-size="10px">genericTypes.ts</tspan> types the context as <tspan font-family="var(--mono)" font-size="10px">AuthContextType</tspan>, but <tspan font-family="var(--mono)" font-size="10px">login()</tspan> accepts one shape while <tspan font-family="var(--mono)" font-size="10px">useRefreshUser</tspan> produces another.</text>
+<text x="0" y="296" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--ink)">The types describe an agreement the code does not keep.</text>
+<text x="0" y="316" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Three bugs, one cause. Fixing them individually is three patches; agreeing on one shape is one decision.</text>
+</svg><figcaption>None of these three endpoints is wrong on its own. <b>The defect is that nobody ever decided what a session response looks like</b>, so each was shaped by whatever its author needed at the time — and the cache key that unifies them is the place where the disagreement becomes a bug.</figcaption></figure>
+
+<h2>The bootstrap path is where the cost shows up</h2>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="Today asking whether you are logged in rotates both tokens as a side effect; the proposal uses a dedicated read-only endpoint that has none">
+<defs><marker id="bs1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="bs2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">“Am I logged in?” — a question that currently changes the answer</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">TODAY</text>
+<rect x="0" y="52" width="150" height="42" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="75" y="78" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">page load</text>
+<line x1="152" y1="73" x2="180" y2="73" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#bs1)"/>
+<rect x="186" y="52" width="200" height="42" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="286" y="78" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">POST /refresh-token</text>
+<line x1="388" y1="73" x2="416" y2="73" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#bs1)"/>
+<rect x="422" y="52" width="200" height="42" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="522" y="78" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">rotates BOTH tokens</text>
+<line x1="624" y1="73" x2="652" y2="73" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#bs1)"/>
+<rect x="658" y="52" width="242" height="42" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="779" y="78" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--k9)">a token lands in the JS cache</text>
+
+<text x="0" y="142" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">PROPOSED</text>
+<rect x="0" y="152" width="150" height="42" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="75" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">page load</text>
+<line x1="152" y1="173" x2="180" y2="173" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#bs2)"/>
+<rect x="186" y="152" width="200" height="42" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="286" y="178" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">GET /users/me</text>
+<line x1="388" y1="173" x2="416" y2="173" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#bs2)"/>
+<rect x="422" y="152" width="200" height="42" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="522" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">no side effects</text>
+<line x1="624" y1="173" x2="652" y2="173" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#bs2)"/>
+<rect x="658" y="152" width="242" height="42" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="779" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--accent)">no token reaches JavaScript</text>
+
+<text x="0" y="228" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Rotating on every page load is also what makes the race in <tspan font-weight="600" fill="var(--ink)">S14</tspan> fire during ordinary browsing rather than rarely —</text>
+<text x="0" y="244" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">two tabs opening at once is enough, and one of them gets logged out.</text>
+</svg><figcaption>The existing <code>GET /users/current-user</code> already does exactly this. Rename it or keep it — <b>the point is that the client must bootstrap from a read, not from a rotation.</b> Everything else in this document follows from that one move.</figcaption></figure>
+
+<div class="deep"><span class="t">Going deeper · asking a question should not change the answer</span>
+<p>The bootstrap bug has a name, and the name is worth knowing because the pattern recurs everywhere: <strong>command–query separation</strong>. An operation should either <em>report</em> state or <em>change</em> it, and mixing the two is where a surprising class of bug lives.</p>
+<p><code>POST /refresh-token</code> is a command: it mints new tokens and invalidates the old ones. That is correct and it is what the endpoint is for. The mistake is using it to answer a question — “is there a session?” — which is a query. Every page load now performs a state change to read state.</p>
+<p>Three consequences fall out, and they are the three bugs on this page:</p>
+<ul>
+<li><strong>It is not idempotent.</strong> Asking twice is not the same as asking once. Two tabs loading simultaneously each rotate, one wins, and the loser's token is now invalid — which is the race in <a href="14.fix-refresh-token-rotation-race.html">S14</a>, firing during ordinary browsing rather than rarely.</li>
+<li><strong>It cannot be cached.</strong> A query can be cached, deduplicated, retried on failure and refetched on focus. A command can do none of those safely, so React Query's entire toolkit is unavailable for the one call the whole app depends on.</li>
+<li><strong>It leaks capability.</strong> Because it must return fresh tokens to <em>someone</em>, the shape carries them — and they end up where <a href="../vulnerabilities/16.tokens-returned-in-response-body.html">V16</a> describes.</li>
+</ul>
+<p>The test to apply to any endpoint: <strong>if a client called this twice by accident, would anything be different?</strong> For <code>GET /users/me</code> the answer is no, which is what makes it safe to call on every mount, retry, and window focus. For <code>/refresh-token</code> the answer is yes, which is what makes it a thing to call <em>only</em> when a 401 says you must.</p>
+<p>That is also why the HTTP verb matters here rather than being decoration. <code>GET</code> is a promise that the request is safe to repeat. The rest of the stack — browsers, proxies, React Query, your own retry logic — takes that promise at face value.</p></div>
+
+<h2>Proposed picture</h2>
+
+<h3>One shape</h3>
+
+<p>Every session-establishing endpoint returns exactly <code>{ user: PublicUser }</code>. Tokens are cookie-only and never appear in a body (<a href="../vulnerabilities/16.tokens-returned-in-response-body.html">V16</a>).</p>
+
+<div class="cw"><span class="lg">ts · shared contract</span><pre><code><i class="k">type</i> SessionResponse = { user: PublicUser };
+
+<i class="k">type</i> PublicUser = {
+  _id: string;
+  username: string;
+  fullname: string;
+  email: string;          <i class="c">// own record only</i>
+  avatar: string | <i class="k">null</i>;
+  coverImage: string | <i class="k">null</i>;
+  createdAt: string;
+};</code></pre></div>
+
+<h3>A dedicated bootstrap endpoint</h3>
+
+<div class="cw"><span class="lg">ts · server/src/controllers/userControllers/getMe.ts</span><pre><code><i class="k">export const</i> getMe = asyncHandler(<i class="k">async</i> (req, res) =&gt; {
+  <i class="k">return</i> res.status(<i class="n">200</i>).json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, { user: req.user }, <i class="s">"CURRENT SESSION"</i>));
+});
+
+<i class="c">// server/src/routes/user.routes.ts</i>
+userRouter.route(<i class="s">"/me"</i>).get(requireAuth, getMe);</code></pre></div>
+
+<p>The division of responsibility becomes:</p>
+
+<div class="tw"><table><thead><tr><th>Endpoint</th><th>Purpose</th><th>Side effect</th></tr></thead><tbody>
+<tr><td><code>GET /users/me</code></td><td>Is there a session? Who is it?</td><td><strong>none</strong></td></tr>
+<tr><td><code>POST /users/refresh-token</code></td><td>Access token expired, so mint a new one</td><td>rotates both tokens</td></tr>
+<tr><td><code>POST /users/login</code></td><td>Establish a session</td><td>issues both tokens</td></tr>
+<tr><td><code>POST /users/logout</code></td><td>End a session</td><td>clears cookies, clears stored hash</td></tr>
+</tbody></table></div>
+
+<h3>Registration logs you in</h3>
+
+<div class="cw"><span class="lg">ts · registerUser.ts — at the end</span><pre><code><i class="k">const</i> { newAccessToken, newRefreshToken } =
+  <i class="k">await</i> generateAccessAndRefreshTokens(String(userEntry._id));
+
+<i class="k">const</i> createdUser = <i class="k">await</i> User.findById(userEntry._id).select(PRIVATE_USER_FIELDS);
+
+<i class="k">return</i> res
+  .status(<i class="n">201</i>)
+  .<i class="ok">cookie</i>(<i class="s">"accessToken"</i>, newAccessToken, accessTokenCookieOptions)
+  .<i class="ok">cookie</i>(<i class="s">"refreshToken"</i>, newRefreshToken, refreshTokenCookieOptions)
+  .json(<i class="k">new</i> ApiResponse(<i class="n">201</i>, { user: createdUser }, <i class="s">"USER REGISTERED SUCCESSFULLY"</i>));</code></pre></div>
+
+<p>Note the status code: the current code returns HTTP 201 with <code>new ApiResponse(200, ...)</code> in the body, so the envelope's <code>statusCode</code> disagrees with the HTTP status. See <a href="16.consistent-response-envelope.html">S16</a>.</p>
+
+<p>The alternative — register, then require an explicit login — is defensible if you add email verification. <strong>Pick one; the current state (client thinks it logged in, server did not) is not a third option.</strong></p>
+
+<h3>Client: one source of truth</h3>
+
+<div class="cw"><span class="lg">tsx · client/src/contexts/AuthContextProvider.tsx</span><pre><code><i class="k">const</i> AuthContextProvider: React.FC&lt;ChildrenProps&gt; = ({ children }) =&gt; {
+  <i class="k">const</i> queryClient = useQueryClient();
+
+  <i class="k">const</i> { data, isLoading } = useQuery({
+    queryKey: authKeys.session,
+    queryFn: <i class="k">async</i> (): Promise&lt;SessionResponse | <i class="k">null</i>&gt; =&gt; {
+      <i class="k">try</i> {
+        <i class="k">const</i> res = <i class="k">await</i> apiClient.get&lt;ApiEnvelope&lt;SessionResponse&gt;&gt;(<i class="s">"/users/me"</i>);
+        <i class="k">return</i> res.data.data;
+      } <i class="k">catch</i> (error) {
+        <i class="ok">// 401 is a normal answer here: "not logged in", not a failure</i>
+        <i class="k">if</i> (isAxiosError(error) &amp;&amp; error.response?.status === <i class="n">401</i>) <i class="k">return null</i>;
+        <i class="k">throw</i> error;
+      }
+    },
+    staleTime: <i class="n">5</i> * <i class="n">60_000</i>,
+    retry: <i class="k">false</i>,
+    refetchOnWindowFocus: <i class="k">false</i>,
+  });
+
+  <i class="k">const</i> login = useCallback(
+    (session: SessionResponse) =&gt; {
+      queryClient.setQueryData(authKeys.session, session);
+      queryClient.invalidateQueries({ queryKey: feedKeys.all });
+    },
+    [queryClient]
+  );
+
+  <i class="k">const</i> logout = useCallback(() =&gt; {
+    queryClient.setQueryData(authKeys.session, <i class="k">null</i>);
+    <i class="ok">queryClient.clear();</i>                 <i class="c">// drop every per-user cache, not just two keys</i>
+  }, [queryClient]);
+
+  <i class="k">return</i> (
+    &lt;authContext.Provider
+      value={{ user: data?.user ?? <i class="k">null</i>, login, logout, loading: isLoading }}
+    &gt;
+      {children}
+    &lt;/authContext.Provider&gt;
+  );
+};</code></pre></div>
+
+<p>Three changes worth noting:</p>
+
+<ul>
+<li><strong>401 returns <code>null</code> instead of throwing.</strong> Currently <code>useRefreshUser</code> throws on any non-OK response and the provider maps <code>isError</code> to <code>null</code>. That conflates “not logged in” (expected) with “the server is down” (not expected), and React Query retries and logs errors for something that is a normal state.</li>
+<li><strong><code>logout()</code> calls <code>queryClient.clear()</code>.</strong> The current implementation invalidates <code>["currentUser"]</code> and <code>["feed", 30]</code> only. Every other cached query — watch history, liked content, playlists, dashboard stats — stays in memory and is served to whoever logs in next on the same browser session. <strong>That is a real data-leak-between-users bug.</strong></li>
+<li><strong><code>user</code> is <code>data?.user</code></strong>, so consumers get a <code>PublicUser</code>, not an envelope.</li>
+</ul>
+
+<h2>Migration order</h2>
+
+<ol>
+<li>Server: add <code>GET /users/me</code>; make register set cookies; drop tokens from the login body.</li>
+<li>Client: change <code>useRefreshUser</code> → <code>useSession</code> pointing at <code>/users/me</code>.</li>
+<li>Client: fix <span class="src">Logout.tsx</span> and <code>useLogout</code> to stop reading <code>accessToken</code> (<a href="../vulnerabilities/16.tokens-returned-in-response-body.html">V16</a>).</li>
+<li>Client: fix <span class="src">RegisterForm.tsx</span> <code>onSuccess</code>/<code>onError</code>.</li>
+<li>Client: remove <code>accessToken</code>/<code>refreshToken</code> from <span class="src">responseTypes.ts</span> — the compiler then finds any remaining reader.</li>
+<li>Only then: refresh-token rotation changes (<a href="14.fix-refresh-token-rotation-race.html">S14</a>).</li>
+</ol>
+
+<p>Steps 1–2 are the load-bearing ones. <strong>Do not reorder 6 before 2.</strong> The rotation fix assumes bootstrap no longer goes through <code>/refresh-token</code>.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Closes</strong> <a href="../vulnerabilities/16.tokens-returned-in-response-body.html">V16</a>.</li>
+<li><strong>Prerequisite for</strong> <a href="14.fix-refresh-token-rotation-race.html">S14</a>. That document's grace-window design assumes <code>/refresh-token</code> is called only on 401, not on every page load.</li>
+<li><a href="06.single-http-client-with-interceptors.html">S06</a> supplies <code>apiClient</code> and the 401-refresh-retry interceptor. The two are near-inseparable: the interceptor is what calls <code>/refresh-token</code> on 401, which is what lets bootstrap move to <code>/users/me</code>.</li>
+<li><a href="../vulnerabilities/08.user-object-overexposure.html">V08</a> and <a href="../vulnerabilities/09.email-addresses-exposed-on-public-endpoints.html">V09</a> define <code>PublicUser</code> / <code>PRIVATE_USER_FIELDS</code> on the server. <code>PublicUser</code> here must match <code>PUBLIC_USER_FIELDS</code> there exactly.</li>
+<li><a href="../vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a> makes <code>requireAuth</code> return 403 for suspended accounts. The client's handler above maps only 401 to <code>null</code>, so a 403 propagates as an error — which is correct: a suspended user should see an explanation, not a silent logout.</li>
+<li><a href="18.client-loading-gate-blocks-public-pages.html">S18</a> deals with <code>loading</code> blocking the entire app while this query is in flight.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="03.security-middleware-baseline.html"><span class="d">Previous</span><span class="t">S03 · Security middleware baseline</span></a>
+<a class="nx" href="05.optional-auth-middleware.html"><span class="d">Next</span><span class="t">S05 · optionalAuth replaces the ?userId= pattern</span></a>
+</nav>
+</div></body></html>

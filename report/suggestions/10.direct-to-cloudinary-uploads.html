@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direct-To-Cloudinary Uploads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>10</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 10 of 22</span><i></i><span>Upload architecture</span></p>
+<h1>Upload directly to Cloudinary with signed parameters</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 7 out of 10, worth doing" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">7</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">Worth doing</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: medium.</strong> New signing endpoint, rewritten upload components, changed upload controllers</dd></div>
+<div class="r"><dt>Location</dt><dd>new signing endpoint · <span class="src">VideoUploadForm.tsx</span> · <span class="src">ChangeProfileImage.tsx</span> · delete <span class="src">multer.middleware.ts</span></dd></div>
+<div class="r"><dt>Defer this</dt><dd>Architecturally the right answer, and it deletes a whole vulnerability class. But it introduces a new failure mode and a verification step you must get exactly right. <strong>The multer hardening in <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a> gets you 80% of the safety for 10% of the work.</strong></dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<p>Every upload is proxied through your server. This is the source of an entire vulnerability (<a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>) plus several operational problems.</p>
+
+<figure><svg viewBox="0 0 900 310" role="img" aria-label="Today a 200 megabyte upload crosses the server three times consuming inbound bandwidth, disk and outbound bandwidth; with signed direct upload the file never touches the server">
+<defs><marker id="up1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="up2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Where a 200 MB video actually goes</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">TODAY · proxied</text>
+<rect x="0" y="52" width="150" height="46" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="75" y="80" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">browser</text>
+<line x1="152" y1="75" x2="196" y2="75" stroke="var(--k9)" stroke-width="2" marker-end="url(#up1)"/>
+<text x="174" y="66" text-anchor="middle" style="font-family:var(--ui);font-size:9px" fill="var(--k9)">200 MB</text>
+
+<rect x="202" y="52" width="300" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.6"/>
+<text x="352" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">your server</text>
+<text x="352" y="90" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">multer → ./public/temp → SDK → fs.unlink</text>
+<line x1="504" y1="75" x2="548" y2="75" stroke="var(--k9)" stroke-width="2" marker-end="url(#up1)"/>
+<text x="526" y="66" text-anchor="middle" style="font-family:var(--ui);font-size:9px" fill="var(--k9)">200 MB</text>
+
+<rect x="554" y="52" width="150" height="46" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="629" y="80" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">Cloudinary</text>
+
+<rect x="726" y="52" width="174" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="813" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">200 MB in · 200 MB disk</text>
+<text x="813" y="88" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">200 MB out — per upload</text>
+
+<rect x="0" y="110" width="900" height="46" rx="3" fill="var(--surface2)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="14" y="130" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">And while that happens: one request slot is held for minutes; a platform timeout (30–100 s) kills it mid-flight after multer</text>
+<text x="14" y="146" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">has already written the file; and no progress bar is possible, because the browser only sees “request in flight” until the whole pipeline ends.</text>
+
+<text x="0" y="194" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">PROPOSED · signed direct upload</text>
+<rect x="0" y="204" width="150" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="75" y="232" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">browser</text>
+
+<line x1="75" y1="204" x2="75" y2="184" stroke="var(--accent)" stroke-width="1.3"/>
+<line x1="75" y1="184" x2="352" y2="184" stroke="var(--accent)" stroke-width="1.3"/>
+<line x1="352" y1="184" x2="352" y2="200" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#up2)"/>
+<text x="213" y="179" text-anchor="middle" style="font-family:var(--ui);font-size:9px" fill="var(--accent)">1. GET /uploads/signature  ·  ~1 KB</text>
+
+<rect x="202" y="204" width="300" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="352" y="224" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">your server</text>
+<text x="352" y="242" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">signs params · records the reference · never sees a byte</text>
+
+<path d="M75 250 C 75 285, 629 285, 629 254" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#up2)"/>
+<text x="352" y="299" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--accent)">2. the file goes straight here — 200 MB, and none of it is yours to carry</text>
+
+<rect x="554" y="204" width="150" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="629" y="232" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">Cloudinary</text>
+
+<rect x="726" y="204" width="174" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="813" y="224" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">0 MB in · 0 MB disk</text>
+<text x="813" y="240" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">progress events available</text>
+</svg><figcaption>The operational wins are real but secondary. <b>The point is that V04's entire vulnerability class stops existing rather than being bounded</b> — there is no staging directory to serve publicly, no orphaned local file, no unauthenticated write to your disk, because your disk is not in the path.</figcaption></figure>
+
+<p>One more current problem worth naming: <code>uploadOnCloudinary</code> <strong>swallows every error</strong> and returns <code>undefined</code>:</p>
+
+<div class="cw"><span class="lg">ts · server/src/utils/cloudinary.ts</span><pre><code>} <i class="k">catch</i> (error) {
+  <i class="k">await</i> fs.unlink(localFilePath).catch((error) =&gt; {
+    logService.<i class="bad">info</i>(<i class="s">"FAILED: ISSUE IN FILE DELETION"</i>, error);
+  });
+}   <i class="bad">// no rethrow, no error log</i></code></pre></div>
+
+<p>The Cloudinary failure is logged at <code>info</code> level <em>as a file-deletion message</em>, and the caller sees <code>undefined</code> and reports a generic 400. <strong>Debugging an upload failure from these logs is not possible.</strong></p>
+
+<h2>Proposed picture</h2>
+
+<div class="cw"><span class="lg">the flow</span><pre><code>browser → GET /api/v1/uploads/signature  (authenticated, cheap)
+       ← { signature, timestamp, apiKey, cloudName, folder, ... }
+browser → POST direct to Cloudinary with those params  (progress events available)
+       ← { public_id, secure_url, duration, bytes, format }
+browser → POST /api/v1/videos { title, description, videoPublicId, ... }</code></pre></div>
+
+<h3>Signing endpoint</h3>
+
+<div class="cw"><span class="lg">ts · server/src/controllers/uploadController/getUploadSignature.ts</span><pre><code><i class="k">const</i> PRESETS = {
+  avatar:    { folder: <i class="s">"profile-image"</i>,     max_bytes: <i class="n">5</i> * <i class="n">1024</i> * <i class="n">1024</i>,   allowed_formats: <i class="s">"jpg,jpeg,png,webp,avif"</i> },
+  cover:     { folder: <i class="s">"cover-image"</i>,       max_bytes: <i class="n">8</i> * <i class="n">1024</i> * <i class="n">1024</i>,   allowed_formats: <i class="s">"jpg,jpeg,png,webp,avif"</i> },
+  thumbnail: { folder: <i class="s">"videos-thumbnails"</i>, max_bytes: <i class="n">5</i> * <i class="n">1024</i> * <i class="n">1024</i>,   allowed_formats: <i class="s">"jpg,jpeg,png,webp,avif"</i> },
+  video:     { folder: <i class="s">"videos"</i>,            max_bytes: <i class="n">500</i> * <i class="n">1024</i> * <i class="n">1024</i>, allowed_formats: <i class="s">"mp4,mov,webm"</i> },
+} <i class="k">as const</i>;
+
+<i class="k">export const</i> getUploadSignature = asyncHandler(<i class="k">async</i> (req, res) =&gt; {
+  <i class="k">const</i> { kind } = req.validatedQuery <i class="k">as</i> { kind: keyof <i class="k">typeof</i> PRESETS };
+  <i class="k">const</i> preset = PRESETS[kind];
+  <i class="k">if</i> (!preset) <i class="k">throw new</i> ApiError(<i class="n">400</i>, <i class="s">"UNKNOWN UPLOAD KIND"</i>);
+
+  <i class="k">const</i> timestamp = Math.round(Date.now() / <i class="n">1000</i>);
+
+  <i class="c">// Everything signed here is enforced by Cloudinary. A client that alters</i>
+  <i class="c">// any of these values produces an invalid signature and is rejected.</i>
+  <i class="k">const</i> params = {
+    timestamp,
+    folder: preset.folder,
+    <i class="ok">allowed_formats: preset.allowed_formats,</i>
+    <i class="ok">max_bytes: preset.max_bytes,</i>
+    <i class="c">// scope the asset to the uploader so it cannot collide or be guessed</i>
+    <i class="ok">public_id: `${req.user!._id}/${crypto.randomUUID()}`,</i>
+  };
+
+  <i class="k">const</i> signature = cloudinary.utils.api_sign_request(params, env.CLOUDINARY_API_SECRET);
+
+  <i class="k">return</i> res.status(<i class="n">200</i>).json(
+    <i class="k">new</i> ApiResponse(<i class="n">200</i>, {
+      ...params, signature,
+      apiKey: env.CLOUDINARY_API_KEY,
+      cloudName: env.CLOUDINARY_CLOUD_NAME,
+    }, <i class="s">"UPLOAD SIGNATURE ISSUED"</i>)
+  );
+});</code></pre></div>
+
+<figure><svg viewBox="0 0 900 280" role="img" aria-label="The size and format limits are part of the signed payload so Cloudinary enforces them, and on the way back the server must verify the asset belongs to the uploader">
+<defs><marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+<marker id="sg2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Why a signature is stronger than a fileFilter</text>
+
+<rect x="0" y="30" width="300" height="76" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="16" y="50" style="font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">SIGNED BY YOUR SERVER</text>
+<text x="16" y="70" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">max_bytes: 5 MB</text>
+<text x="16" y="85" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">allowed_formats: jpg,png,webp</text>
+<text x="16" y="100" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">public_id: &lt;userId&gt;/&lt;uuid&gt;</text>
+<line x1="302" y1="68" x2="342" y2="68" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#sg)"/>
+
+<rect x="348" y="30" width="240" height="76" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="468" y="60" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">Cloudinary validates</text>
+<text x="468" y="80" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">the signature covers these values</text>
+<text x="468" y="96" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">— altering one invalidates it</text>
+<line x1="590" y1="68" x2="630" y2="68" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#sg)"/>
+
+<rect x="636" y="30" width="264" height="76" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="768" y="56" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">a 2 GB file is rejected</text>
+<text x="768" y="76" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">an .html file is rejected</text>
+<text x="768" y="94" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">by the storage provider, not by your code</text>
+
+<rect x="0" y="122" width="900" height="42" rx="3" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="14" y="141" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">CLOUDINARY_API_SECRET never leaves your server.</text>
+<text x="14" y="157" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">Only the derived signature does, and it is scoped to one upload with a timestamp — Cloudinary rejects signatures older than an hour.</text>
+
+<text x="0" y="196" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">THE NEW RISK — AND IT IS NOT OPTIONAL</text>
+<rect x="0" y="206" width="430" height="52" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="16" y="226" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">the client POSTs a <tspan font-family="var(--mono)">publicId</tspan> it did not upload</text>
+<text x="16" y="244" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">someone else's asset, attached to their own record</text>
+<line x1="432" y1="232" x2="470" y2="232" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#sg2)"/>
+<rect x="476" y="206" width="424" height="52" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="492" y="226" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">videoAsset.public_id.startsWith(`${req.user._id}/`)</text>
+<text x="492" y="244" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">the prefix ties the asset to the uploader — verify, do not trust</text>
+
+<text x="0" y="276" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">This is the one genuinely new risk the model introduces, and it is exactly why the signing endpoint scopes <tspan font-family="var(--mono)" font-size="10px">public_id</tspan> to the user id in the first place.</text>
+</svg><figcaption>The reframe worth taking away: <b>the limits you could not enforce reliably in multer are now enforced by the storage provider.</b> A <code>fileFilter</code> runs after the bytes have arrived and can be bypassed by a mislabelled MIME type; a signed <code>max_bytes</code> is checked by the party actually receiving the file.</figcaption></figure>
+
+<h3>Client</h3>
+
+<div class="cw"><span class="lg">ts · client/src/hooks/useDirectUpload.ts</span><pre><code><i class="k">const</i> resourceType = kind === <i class="s">"video"</i> ? <i class="s">"video"</i> : <i class="s">"image"</i>;
+
+<i class="c">// deliberately plain axios, not apiClient — this must not carry our</i>
+<i class="c">// cookies, our CSRF header, or our baseURL to a third party</i>
+<i class="k">const</i> { data } = <i class="k">await</i> <i class="ok">axios</i>.post(
+  <i class="s">`https://api.cloudinary.com/v1_1/${sig.cloudName}/${resourceType}/upload`</i>,
+  form,
+  {
+    onUploadProgress: (e) =&gt;
+      e.total &amp;&amp; setProgress(Math.round((e.loaded * <i class="n">100</i>) / e.total)),
+  }
+);</code></pre></div>
+
+<p>The comment on that call matters: using <code>apiClient</code> here would send your session cookie and CSRF token to Cloudinary. <strong>Use a bare client.</strong></p>
+
+<h3>Controllers accept references</h3>
+
+<div class="cw"><span class="lg">ts · publishAVideo.ts</span><pre><code><i class="k">const</i> { title, description, video, thumbnail } = req.body <i class="k">as</i> PublishVideoBody;
+
+<i class="c">// The client can lie about these. Verify against Cloudinary before trusting them.</i>
+<i class="k">const</i> [videoAsset, thumbAsset] = <i class="k">await</i> Promise.all([
+  cloudinary.api.resource(video.publicId, { resource_type: <i class="s">"video"</i> }),
+  cloudinary.api.resource(thumbnail.publicId, { resource_type: <i class="s">"image"</i> }),
+]);
+
+<i class="c">// confirm the assets belong to this uploader — public_id is prefixed with their id</i>
+<i class="k">if</i> (!videoAsset.public_id.startsWith(<i class="s">`${req.user!._id}/`</i>)) {
+  <i class="k">throw new</i> ApiError(<i class="n">403</i>, <i class="s">"ASSET DOES NOT BELONG TO YOU"</i>);
+}
+
+<i class="k">const</i> created = <i class="k">await</i> Video.create({
+  owner: req.user!._id,
+  videoFile: videoAsset.secure_url,
+  videoPublicId: videoAsset.public_id,
+  thumbnail: thumbAsset.secure_url,
+  thumbPublicId: thumbAsset.public_id,
+  duration: videoAsset.duration,
+  title, description,
+});</code></pre></div>
+
+<p><strong>The verification step is not optional.</strong> Without it a client can POST any <code>publicId</code> — including another user's asset — and your database records it.</p>
+
+<h3>What gets deleted</h3>
+
+<ul>
+<li><span class="src">server/src/middleware/multer.middleware.ts</span></li>
+<li><span class="src">server/src/utils/cloudinary.ts</span> (the upload half; keep <code>deleteFromCloudinary</code>)</li>
+<li><span class="src">server/public/temp/</span> and <code>express.static("public")</code></li>
+<li>the <code>cleanupUploads</code> middleware from <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>, which becomes unnecessary</li>
+<li><code>multer</code> and <code>@types/multer</code> from <span class="src">package.json</span></li>
+</ul>
+
+<h3>Orphan cleanup</h3>
+
+<p>Direct upload introduces one new failure mode: the file uploads successfully, then the user closes the tab before submitting the form. The asset exists in Cloudinary with no database row.</p>
+
+<p>Handle it with a scheduled sweep: list assets in each folder older than 24 hours, check for a matching <code>videoPublicId</code>/<code>avatarPublicId</code> in Mongo, delete the unmatched ones. This is a background job, not a request-path concern, and <strong>it is strictly easier to reason about than the current orphaned-local-file problem.</strong></p>
+
+<h2>Trade-offs</h2>
+
+<p><strong>Against:</strong> more moving parts (two round trips instead of one), the asset-verification step is new logic you must get right, and the orphan sweep is a job you now own.</p>
+
+<p><strong>For:</strong> the vulnerability class in <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a> disappears rather than being bounded. Bandwidth and disk cost drop to zero for media. Uploads stop blocking request slots. Progress bars become possible. Platform request timeouts stop mattering.</p>
+
+<p><strong>For a video platform, this is the standard architecture and it is worth the added complexity. If you were only handling avatars, I would say keep the proxy and just add the multer limits.</strong></p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Target state for</strong> <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>. <strong>Sequential, not alternative</strong>: apply that document's interim fix now, then this replaces it. Do not build the interim <code>fileFilter</code> and keep it afterwards — validation moves into the signed parameters.</li>
+<li><a href="19.cloudinary-asset-lifecycle.html">S19</a>. This document finally makes <code>avatarPublicId</code>/<code>CoverImagePublicId</code> easy to populate, since the client returns the <code>publicId</code> explicitly. Those fields are currently declared and never written.</li>
+<li><a href="02.central-validation-layer.html">S02</a>. <code>publishAVideo</code>'s body becomes plain JSON, so it validates with an ordinary zod schema instead of needing multer to run first.</li>
+<li><a href="03.security-middleware-baseline.html">S03</a>. Removes <code>express.static("public")</code> and the upload cleanup middleware.</li>
+<li><a href="../vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a>. The signature endpoint needs <code>expensiveLimiter</code>; it is the new gate on upload cost.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="09.shared-pagination-contract.html"><span class="d">Previous</span><span class="t">S09 · One pagination contract</span></a>
+<a class="nx" href="11.structured-logging-with-redaction.html"><span class="d">Next</span><span class="t">S11 · Structured logging with redaction</span></a>
+</nav>
+</div></body></html>

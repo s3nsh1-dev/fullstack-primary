@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No Rate Limiting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>05</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 05 of 20</span><i></i><span>Brute force · resource exhaustion</span></p>
+<h1>No rate limiting on any endpoint, anywhere in the application</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 8 out of 10, critical" style="color:var(--k9)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">8</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k9)">Critical</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Brute force / resource exhaustion / cost abuse</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">server/src/app.ts</span> (absence) · <span class="src">server/package.json</span> (no rate-limit dependency)</dd></div>
+<div class="r"><dt>Prerequisite</dt><dd><code>app.set("trust proxy", 1)</code> is <strong>required, not optional</strong>. Without it every visitor shares one bucket — see below.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p>There is no rate limiting anywhere in the application. <span class="src">server/package.json</span> has no <code>express-rate-limit</code>, no <code>rate-limiter-flexible</code>, no equivalent. <span class="src">app.ts</span> registers <code>cors</code>, <code>express.urlencoded</code>, <code>express.json</code>, <code>express.static</code>, <code>cookieParser</code>, and <code>requestLogger</code>, and then goes straight to the routers.</p>
+
+<p><strong>Every endpoint accepts unlimited requests from a single source.</strong></p>
+
+<figure><svg viewBox="0 0 900 280" role="img" aria-label="One missing dependency opens four separate abuse surfaces: credential brute force, email and cost abuse, registration flooding, and view-count inflation">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">What one absent middleware costs</text>
+
+<rect x="320" y="28" width="260" height="44" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="450" y="48" text-anchor="middle" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--k9)">no limiter on any route</text>
+<text x="450" y="65" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">not installed, not configured</text>
+
+<line x1="450" y1="72" x2="450" y2="92" stroke="var(--k9)" stroke-width="1.4"/>
+<line x1="105" y1="92" x2="795" y2="92" stroke="var(--k9)" stroke-width="1.4"/>
+<line x1="105" y1="92" x2="105" y2="114" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#ab)"/>
+<line x1="335" y1="92" x2="335" y2="114" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#ab)"/>
+<line x1="565" y1="92" x2="565" y2="114" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#ab)"/>
+<line x1="795" y1="92" x2="795" y2="114" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#ab)"/>
+
+<rect x="10" y="118" width="190" height="98" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="105" y="140" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Credential brute force</text>
+<text x="105" y="158" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">POST /users/login</text>
+<text x="105" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">bcrypt cost 10 is the only</text>
+<text x="105" y="191" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">defence, and it is not one</text>
+<text x="105" y="210" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">→ accounts</text>
+
+<rect x="240" y="118" width="190" height="98" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="335" y="140" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Email &amp; cost abuse</text>
+<text x="335" y="158" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">POST /contact</text>
+<text x="335" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">no auth, no CAPTCHA; every</text>
+<text x="335" y="191" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">call sends a real email</text>
+<text x="335" y="210" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">→ your inbox + sender reputation</text>
+
+<rect x="470" y="118" width="190" height="98" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="565" y="140" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Registration flooding</text>
+<text x="565" y="158" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">POST /users/register</text>
+<text x="565" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">each one uploads files to</text>
+<text x="565" y="191" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">Cloudinary, which is billed</text>
+<text x="565" y="210" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">→ your card</text>
+
+<rect x="700" y="118" width="190" height="98" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="795" y="140" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">View-count inflation</text>
+<text x="795" y="158" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">POST /views/:videoId</text>
+<text x="795" y="178" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">fingerprint is ip + User-Agent,</text>
+<text x="795" y="191" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">both attacker-controlled</text>
+<text x="795" y="210" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">→ your data integrity</text>
+
+<text x="0" y="248" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Only the first of these is a classic “security” problem. The other three cost you money, deliverability and trustworthy analytics —</text>
+<text x="0" y="264" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">which is why a rate limiter is infrastructure rather than a security feature, and why one global setting cannot serve all four.</text>
+</svg><figcaption>The route that will actually hurt first is not the login form — it is <code>/contact</code>. Sustained abuse gets a sending domain flagged, at which point your legitimate transactional mail stops being delivered, <b>a reputational cost that takes weeks to undo</b> and cannot be fixed by deploying a patch.</figcaption></figure>
+
+<h2>What this exposes</h2>
+
+<h3>Credential brute force: <code>POST /api/v1/users/login</code></h3>
+
+<p><code>loginUser</code> (<span class="src">loginUser.ts</span>) does a Mongo lookup and one <code>bcrypt.compare</code> per attempt. bcrypt at cost 10 is roughly 50–100 ms, which is a real per-attempt cost but nowhere near a defence when an attacker can run 200 concurrent connections. There is no attempt counter, no account lockout, no exponential backoff, no CAPTCHA.</p>
+
+<p>Combine with <a href="14.weak-registration-validation.html">V14</a>, where registration enforces no minimum password length or complexity, so accounts protected by <code>1234</code> exist by construction. That makes this the single most likely way the application actually gets broken into.</p>
+
+<p>The endpoint also returns distinguishable errors: <code>404 "USER DOES NOT EXIST"</code> vs <code>401 "USER PASSWORD IS INCORRECT"</code>. That is a username oracle, and it means an attacker can enumerate valid usernames first and then spray passwords only against confirmed accounts. Combined with <a href="09.email-addresses-exposed-on-public-endpoints.html">V09</a> (which hands out email addresses) the attacker gets a target list for free.</p>
+
+<h3>Email and cost abuse: <code>POST /api/v1/contact</code></h3>
+
+<div class="cw"><span class="lg">ts · contact.route.ts:29</span><pre><code>contactRouter.post(<i class="s">"/"</i>, contactFormValidation, submitContactForm);   <i class="bad">// no auth, no limit</i></code></pre></div>
+
+<p>No auth, no rate limit, no CAPTCHA. Each call causes an outbound HTTP request to Resend (<span class="src">mailHttp.service.ts:38</span>) which sends a real email to <code>RECIPIENT_MAIL_ID</code>, your inbox.</p>
+
+<p>An attacker scripts this and your mailbox receives thousands of messages. Worse, it burns your Resend quota, and because <code>reply_to</code> is attacker-controlled, your verified sending domain is used to relay attacker-chosen reply addresses. Sustained abuse gets a sending domain flagged, at which point your legitimate transactional mail stops being delivered — a reputational cost that takes weeks to undo.</p>
+
+<h3>Registration flooding: <code>POST /api/v1/users/register</code></h3>
+
+<p>Unlimited account creation, each one uploading files to Cloudinary (see <a href="04.unauthenticated-file-upload-to-public-directory.html">V04</a>). Cloudinary storage and transformation quota is billed. This is a direct route from “anonymous attacker” to “your card is charged”.</p>
+
+<h3>View-count inflation: <code>POST /api/v1/views/:videoId</code></h3>
+
+<p><span class="src">view.controller.ts:41</span> builds its dedup fingerprint as:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">const</i> fingerprint = userId?.toString() || <i class="bad">`${ipAddress}-${userAgent}`</i>;</code></pre></div>
+
+<p>For anonymous callers, both halves are attacker-controlled. <code>User-Agent</code> is a request header, and <code>req.ip</code> is derived from the proxy chain with no <code>trust proxy</code> configured. Vary the <code>User-Agent</code> string per request and every request looks like a distinct viewer, defeating the 24-hour duplicate check on line 46. Unlimited requests then means unlimited fake views, plus one <code>View</code> document written to Mongo per request.</p>
+
+<h3>Expensive query abuse: search and feed</h3>
+
+<p><code>GET /api/v1/search/q/:searchText</code> runs four collection queries in parallel with an unanchored <code>$regex</code> and <strong>no result limit at all</strong> (<span class="src">searchUserText.controller.ts</span>). <code>GET /api/v1/feeds</code> sorts the entire <code>videos</code> and <code>tweets</code> collections on an unindexed field. Neither is cheap, and neither is bounded. See <a href="13.unbounded-pagination-and-unpaginated-search.html">V13</a>.</p>
+
+<div class="deep"><span class="t">Going deeper · why one global limit is the wrong shape</span>
+<p>The reflex fix is <code>app.use(rateLimit({ windowMs: 60_000, limit: 100 }))</code> and done. It is better than nothing and it is still wrong, because the endpoints in this application are not comparable to one another.</p>
+<p>Browsing a feed might legitimately be 60 requests a minute. Failed logins should be 10 in fifteen <em>minutes</em>. Sending email should be a handful an hour. Pick one number and you get a limit that is simultaneously too loose to stop credential stuffing and too tight to let a real user scroll.</p>
+<p>The useful mental model is that <strong>a rate limit prices a request</strong>, and different requests have wildly different costs to you:</p>
+<ul>
+<li><strong>A cheap read</strong> costs CPU you have already paid for. Limit generously — you are only stopping crude floods.</li>
+<li><strong>A credential check</strong> costs you nothing per call, but each one is a free guess at someone's account. Limit hard, and count <em>failures</em> only, so a legitimate user who logs in ten times a day is never affected.</li>
+<li><strong>An outbound email or a media upload</strong> costs actual money, has a third-party quota, and can damage a shared reputation. Limit brutally.</li>
+</ul>
+<p>The second detail worth stealing is the <em>key</em>. Limiting login by IP alone means one office NAT shares a bucket and one user's typo affects colleagues. Limiting by username alone lets an attacker lock any account out by failing on purpose. Keying on <code>ip + submitted identifier</code> avoids both: an attacker cannot lock out a whole NAT, and one account cannot be sprayed from one IP.</p>
+<p>Ask two questions at every route: <strong>what does this cost me per call, and what is the smallest thing I can key the counter on that is not attacker-controlled?</strong></p></div>
+
+<h2>The fix</h2>
+
+<p>Install <code>express-rate-limit</code>. Use <em>tiered</em> limits. A single global limit is either too loose for login or too tight for browsing.</p>
+
+<div class="cw"><span class="lg">bash</span><pre><code>cd server &amp;&amp; npm install express-rate-limit</code></pre></div>
+
+<div class="cw"><span class="lg">ts · server/src/middleware/rateLimit.middleware.ts</span><pre><code><i class="k">import</i> rateLimit, { ipKeyGenerator } <i class="k">from</i> <i class="s">"express-rate-limit"</i>;
+<i class="k">import</i> ApiError <i class="k">from</i> <i class="s">"../utils/ApiError"</i>;
+
+<i class="k">const</i> handler = () =&gt; {
+  <i class="k">throw new</i> ApiError(<i class="n">429</i>, <i class="s">"TOO MANY REQUESTS, PLEASE TRY AGAIN LATER"</i>);
+};
+
+<i class="c">/** Baseline for all traffic. Generous — this only stops crude floods. */</i>
+<i class="k">export const</i> globalLimiter = rateLimit({
+  windowMs: <i class="n">60_000</i>,
+  limit: <i class="n">300</i>,
+  standardHeaders: <i class="s">"draft-7"</i>,
+  legacyHeaders: <i class="k">false</i>,
+  handler,
+});
+
+<i class="c">/** Credential endpoints. Keyed on IP + submitted identifier so one attacker
+ *  cannot lock out a whole NAT, and one account cannot be sprayed from one IP. */</i>
+<i class="k">export const</i> authLimiter = rateLimit({
+  windowMs: <i class="n">15</i> * <i class="n">60_000</i>,
+  limit: <i class="n">10</i>,
+  skipSuccessfulRequests: <i class="ok">true</i>,      <i class="c">// only failures count toward the limit</i>
+  keyGenerator: (req) =&gt;
+    <i class="s">`${ipKeyGenerator(req.ip ?? "")}:${String(req.body?.username ?? req.body?.email ?? "")}`</i>,
+  handler,
+});
+
+<i class="c">/** Account creation. */</i>
+<i class="k">export const</i> registerLimiter = rateLimit({ windowMs: <i class="n">60</i> * <i class="n">60_000</i>, limit: <i class="n">5</i>, handler });
+
+<i class="c">/** Anything that costs money per call: outbound email, media upload. */</i>
+<i class="k">export const</i> expensiveLimiter = rateLimit({ windowMs: <i class="n">60</i> * <i class="n">60_000</i>, limit: <i class="n">10</i>, handler });
+
+<i class="c">/** Unbounded-work reads: search, feed. */</i>
+<i class="k">export const</i> searchLimiter = rateLimit({ windowMs: <i class="n">60_000</i>, limit: <i class="n">30</i>, handler });</code></pre></div>
+
+<p>Applied:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="c">// server/src/app.ts</i>
+app.use(globalLimiter);
+
+<i class="c">// server/src/routes/user.routes.ts</i>
+userRouter.route(<i class="s">"/login"</i>).post(authLimiter, loginUser);
+userRouter.route(<i class="s">"/register"</i>).post(<i class="ok">registerLimiter</i>, imageUpload.fields([...]), registerUser);
+userRouter.route(<i class="s">"/change-password"</i>).post(authLimiter, requireAuth, changeCurrentPassword);
+
+<i class="c">// server/src/routes/contact.route.ts</i>
+contactRouter.post(<i class="s">"/"</i>, expensiveLimiter, contactFormValidation, submitContactForm);
+
+<i class="c">// server/src/routes/video.route.ts</i>
+videoRouter.route(<i class="s">"/"</i>).post(expensiveLimiter, requireAuth, videoUpload.fields([...]), publishAVideo);
+
+<i class="c">// server/src/routes/searchUserText.route.ts / feed.route.ts</i>
+searchUserTextRouter.route(<i class="s">"/q/:searchText"</i>).get(searchLimiter, searchingText);
+feedRouter.get(<i class="s">"/"</i>, searchLimiter, getFeed);</code></pre></div>
+
+<p>Note <code>registerLimiter</code> is placed <strong>before</strong> the multer middleware. Order matters: if multer runs first, the upload is already written to disk before the limiter rejects the request, which defeats the purpose for the disk-exhaustion case in <a href="04.unauthenticated-file-upload-to-public-directory.html">V04</a>.</p>
+
+<h3>Prerequisite: configure <code>trust proxy</code></h3>
+
+<p>This is required, not optional. You are deployed behind a proxy (Render / Railway / Cloudflare). Without it, <code>req.ip</code> is the <em>proxy's</em> address for every request, so every visitor shares one rate-limit bucket. The first ten failed logins from anyone lock out the entire internet.</p>
+
+<figure><svg viewBox="0 0 900 300" role="img" aria-label="Three trust proxy settings: unset makes every visitor share one bucket, true lets an attacker forge a fresh IP per request, and 1 gives the real client address">
+<defs><marker id="tp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three settings, two of them broken in opposite directions</text>
+
+<rect x="0" y="28" width="200" height="66" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="14" y="48" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--k9)">(not set)</text>
+<text x="14" y="68" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">today's configuration</text>
+<text x="14" y="85" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">req.ip = the proxy</text>
+<line x1="202" y1="61" x2="252" y2="61" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#tp)" style="color:var(--k9)"/>
+<rect x="258" y="28" width="300" height="66" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="408" y="52" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">every visitor shares one bucket</text>
+<text x="408" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">10.0.0.7 → 10.0.0.7 → 10.0.0.7 …</text>
+<line x1="560" y1="61" x2="610" y2="61" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#tp)" style="color:var(--k9)"/>
+<rect x="616" y="28" width="284" height="66" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="758" y="54" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">TOO STRICT</text>
+<text x="758" y="76" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">10 failed logins from anyone lock out everyone</text>
+
+<rect x="0" y="112" width="200" height="66" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="14" y="132" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--k9)">"trust proxy", true</text>
+<text x="14" y="152" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">the tempting fix</text>
+<text x="14" y="169" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">trusts the whole chain</text>
+<line x1="202" y1="145" x2="252" y2="145" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#tp)" style="color:var(--k9)"/>
+<rect x="258" y="112" width="300" height="66" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="408" y="136" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">client controls X-Forwarded-For</text>
+<text x="408" y="156" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--k9)">X-Forwarded-For: 1.2.3.&lt;random&gt;</text>
+<line x1="560" y1="145" x2="610" y2="145" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#tp)" style="color:var(--k9)"/>
+<rect x="616" y="112" width="284" height="66" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="758" y="138" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">TOO LOOSE</text>
+<text x="758" y="160" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">a fresh IP per request — the limiter is bypassed</text>
+
+<rect x="0" y="196" width="200" height="66" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="14" y="216" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--accent)">"trust proxy", 1</text>
+<text x="14" y="236" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">trust exactly one hop</text>
+<text x="14" y="253" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">= the proxies you have</text>
+<line x1="202" y1="229" x2="252" y2="229" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#tp)" style="color:var(--accent)"/>
+<rect x="258" y="196" width="300" height="66" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="408" y="220" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">req.ip = the real client</text>
+<text x="408" y="240" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">the last hop you actually control</text>
+<line x1="560" y1="229" x2="610" y2="229" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#tp)" style="color:var(--accent)"/>
+<rect x="616" y="196" width="284" height="66" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="758" y="222" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">CORRECT</text>
+<text x="758" y="244" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">and it fixes the wrong ipAddress in view.model.ts too</text>
+
+<text x="0" y="290" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Set the number to how many proxies are actually in front of you. It is a count, not a boolean — <tspan font-weight="600" fill="var(--ink)">the value says how far back down the chain you are willing to believe.</tspan></text>
+</svg><figcaption>The middle row is the trap, because it looks like the fix and passes every test you would think to write. <code>X-Forwarded-For</code> is a header, and headers are written by whoever sends the request. <b>Trusting the entire chain means trusting the attacker's own claim about where they are.</b></figcaption></figure>
+
+<div class="cw"><span class="lg">ts · server/src/app.ts, before any middleware</span><pre><code>app.set(<i class="s">"trust proxy"</i>, <i class="ok">1</i>);   <i class="c">// 1 = trust exactly one proxy hop</i></code></pre></div>
+
+<p>Do not use <code>app.set("trust proxy", true)</code>. That trusts the full <code>X-Forwarded-For</code> chain, which the client controls, letting an attacker forge a fresh IP per request and bypass the limiter entirely. Set it to the actual number of proxies in front of you.</p>
+
+<p><code>trust proxy</code> also fixes the wrong <code>ipAddress</code> currently being recorded in <span class="src">view.model.ts</span> documents.</p>
+
+<h3>Also close the username oracle</h3>
+
+<p>Return one indistinguishable error for both failure modes:</p>
+
+<div class="cw"><span class="lg">ts · server/src/controllers/userControllers/loginUser.ts</span><pre><code><i class="k">const</i> matchedUser = <i class="k">await</i> User.findOne({ ... });
+<i class="k">const</i> isPasswordValid = matchedUser
+  ? <i class="k">await</i> matchedUser.isPasswordCorrect(password)
+  : <i class="k">false</i>;
+
+<i class="k">if</i> (!matchedUser || !isPasswordValid) {
+  <i class="k">throw new</i> ApiError(<i class="n">401</i>, <i class="ok">"INVALID CREDENTIALS"</i>);   <i class="c">// one message for both</i>
+}</code></pre></div>
+
+<p>Note the deliberate structure: the bcrypt comparison is skipped when the user does not exist, which makes the no-such-user path measurably faster and reintroduces a timing oracle. If you care about that, run a dummy <code>bcrypt.compare</code> against a fixed hash in the else branch to equalise timing. For this application's threat model, the status-code fix alone is the meaningful part.</p>
+
+<p>This change requires a matching client update. <span class="src">useLogin.ts:31-49</span> maps status codes to user-facing strings and currently distinguishes 404 from 401.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Prerequisite for</strong> <a href="04.unauthenticated-file-upload-to-public-directory.html">V04</a>. Size limits bound one request; rate limits bound the number of requests. Neither is sufficient alone.</li>
+<li><a href="13.unbounded-pagination-and-unpaginated-search.html">V13</a> reduces the <em>cost per request</em> for search and feed; this document reduces the <em>number of requests</em>. Apply both.</li>
+<li><a href="14.weak-registration-validation.html">V14</a>. A password policy raises the cost of each brute-force guess. Rate limiting caps the number of guesses. The two multiply.</li>
+<li><a href="09.email-addresses-exposed-on-public-endpoints.html">V09</a> removes the target list that makes credential stuffing efficient.</li>
+<li>The <code>trust proxy</code> setting introduced here is assumed by <a href="../suggestions/11.structured-logging-with-redaction.html">S11</a> (accurate client IPs in logs) and by the view-dedup rework noted in <a href="../suggestions/15.deterministic-feed-pagination.html">S15</a>.</li>
+<li><a href="../suggestions/03.security-middleware-baseline.html">S03</a> fixes the exact middleware ordering, including the <code>trust proxy</code> line.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="04.unauthenticated-file-upload-to-public-directory.html"><span class="d">Previous</span><span class="t">V04 · Unauthenticated file upload into a served directory</span></a>
+<a class="nx" href="06.account-deletion-is-a-noop.html"><span class="d">Next</span><span class="t">V06 · Account deletion silently does nothing</span></a>
+</nav>
+</div></body></html>

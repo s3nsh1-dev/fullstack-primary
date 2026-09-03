@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokens In Response Body</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>16</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 16 of 20</span><i></i><span>Token handling</span></p>
+<h1>Access and refresh tokens returned in the JSON body, defeating <code>httpOnly</code></h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 5 out of 10, medium" style="color:var(--k5)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">5</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="78" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k5)">Medium</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Token handling / defeats httpOnly</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">loginUser.ts:56-71</span> · <span class="src">Logout.tsx:23</span> · <span class="src">useLogout.ts:14</span></dd></div>
+<div class="r"><dt>Moderated by</dt><dd>Nothing writes these to <code>localStorage</code>. Grep confirms the only <code>localStorage</code> use in the codebase is the dark-mode preference — meaningfully better than the common mistake.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p><code>loginUser</code> sets the tokens as httpOnly cookies <em>and</em> returns them in the response body:</p>
+
+<div class="cw"><span class="lg">ts · loginUser.ts:56-71</span><pre><code><i class="k">return</i> res
+  .status(<i class="n">200</i>)
+  .cookie(<i class="s">"accessToken"</i>, newAccessToken, accessTokenCookieOptions)
+  .cookie(<i class="s">"refreshToken"</i>, newRefreshToken, refreshTokenCookieOptions)
+  .json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, {
+    user: loggedInUser,
+    <i class="bad">accessToken: newAccessToken,</i>      <i class="c">// ← also in the body</i>
+    <i class="bad">refreshToken: newRefreshToken,</i>    <i class="c">// ← also in the body</i>
+    loggedIn: <i class="k">true</i>,
+  }, <i class="s">"USER LOGGED IN SUCCESSFULLY"</i>));</code></pre></div>
+
+<figure><svg viewBox="0 0 900 270" role="img" aria-label="The same token is delivered on two channels: a cookie JavaScript cannot read, and a JSON body JavaScript reads and caches, which cancels the protection the cookie flag provides">
+<defs><marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+<marker id="hb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">One login response, two delivery channels</text>
+
+<rect x="330" y="28" width="240" height="40" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.3"/>
+<text x="450" y="53" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">POST /users/login → 200</text>
+
+<line x1="390" y1="68" x2="230" y2="100" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#hb)"/>
+<line x1="510" y1="68" x2="670" y2="100" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#hb2)"/>
+
+<rect x="0" y="104" width="420" height="56" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="16" y="126" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">Set-Cookie: accessToken=…; HttpOnly; Secure</text>
+<text x="16" y="146" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">JavaScript cannot read this — by design</text>
+
+<rect x="480" y="104" width="420" height="56" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="496" y="126" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">{ "accessToken": "…", "refreshToken": "…" }</text>
+<text x="496" y="146" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">JavaScript reads this immediately</text>
+
+<line x1="690" y1="160" x2="690" y2="182" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#hb2)"/>
+<rect x="480" y="186" width="420" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="690" y="206" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">queryClient.setQueryData(["currentUser"], userData)</text>
+<text x="690" y="224" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">both tokens now sit in the React Query cache</text>
+
+<text x="0" y="256" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The same bytes, delivered twice. <tspan font-weight="600" fill="var(--ink)">The left channel exists specifically to keep the token away from JavaScript; the right channel hands it over.</tspan></text>
+</svg><figcaption>The cookies are configured correctly — <code>httpOnly</code>, <code>secure</code> in production, <code>sameSite</code> set. That work is real and it is undone by the line beneath it. <b>A protection is only worth what its weakest delivery path allows</b>, and here the two paths carry identical data with opposite guarantees.</figcaption></figure>
+
+<p>The client then stores them via <span class="src">AuthContextProvider.tsx:14</span> — <code>userData</code> is the whole <code>{user, accessToken, refreshToken, loggedIn}</code> object, so both tokens sit in the React Query cache in memory. <span class="src">Logout.tsx:23</span> reads one back out and <span class="src">useLogout.ts:14</span> sends it as a bearer header.</p>
+
+<h2>Why it matters</h2>
+
+<p>The severity is moderated by what the client <em>does not</em> do: nothing writes these to <code>localStorage</code> or <code>sessionStorage</code>. The only <code>localStorage</code> use in the codebase is <span class="src">ModeContextProvider.tsx</span> storing the dark-mode preference. So the tokens live in memory for the tab's lifetime and are gone on reload. <strong>That is meaningfully better than the common <code>localStorage.setItem("token", ...)</code> mistake</strong>, and it is why this is a 5 rather than a 7.</p>
+
+<figure><svg viewBox="0 0 900 260" role="img" aria-label="With cookie-only tokens an XSS payload can act as the victim only while the page is open; with the token in the JavaScript heap the payload exfiltrates a seven-day credential usable from anywhere">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">What an XSS bug is worth, under each design</text>
+
+<rect x="0" y="28" width="430" height="176" rx="3" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="16" y="50" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em" fill="var(--accent)">COOKIE-ONLY</text>
+<text x="16" y="76" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">The payload can make requests as the victim…</text>
+<text x="16" y="98" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">…but only while the page is open…</text>
+<text x="16" y="120" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">…and it cannot exfiltrate anything reusable.</text>
+<line x1="16" y1="134" x2="414" y2="134" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="16" y="158" style="font-family:var(--ui);font-size:13px;font-weight:700" fill="var(--accent)">A contained incident</text>
+<text x="16" y="180" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">ends when the tab closes</text>
+
+<rect x="470" y="28" width="430" height="176" rx="3" fill="var(--surface2)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="486" y="50" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em" fill="var(--k9)">TOKEN IN THE JS HEAP · today</text>
+<text x="486" y="76" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">fetch(attacker, { body:</text>
+<text x="486" y="92" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">  queryClient.getQueryData(["currentUser"]).refreshToken })</text>
+<text x="486" y="118" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">The attacker now holds a <tspan font-weight="600" fill="var(--k9)">7-day</tspan> credential,</text>
+<text x="486" y="136" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">usable from anywhere, and it rotates on use.</text>
+<line x1="486" y1="146" x2="884" y2="146" stroke="var(--k9)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="486" y="170" style="font-family:var(--ui);font-size:13px;font-weight:700" fill="var(--k9)">A persistent compromise</text>
+<text x="486" y="192" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">and V10 means a password change does not end it</text>
+
+<text x="0" y="234" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The refresh token is the worse of the two. A 15-minute access token has limited value; a 7-day refresh token that rotates on every use is</text>
+<text x="0" y="250" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">effectively indefinite access — see <tspan font-weight="600" fill="var(--ink)">V10</tspan> for why changing the password does not stop it.</text>
+</svg><figcaption>This is what <code>httpOnly</code> actually buys, stated precisely: it does not prevent XSS, and it does not stop a payload acting as the victim. <b>It converts a token theft into a session ride</b> — turning something the attacker keeps into something that dies with the tab. Handing the token back in JSON gives that conversion away.</figcaption></figure>
+
+<p>Two further consequences:</p>
+
+<ul>
+<li><strong>It leaks into places tokens should not go.</strong> Response bodies land in browser devtools network logs, HAR files attached to bug reports, error-tracking payloads, and any client-side logging. A token in a cookie header is at least conventionally treated as sensitive; a token in a JSON body is not.</li>
+<li><strong>React Query devtools.</strong> If you add <code>@tanstack/react-query-devtools</code> — common, and likely at some point — the cache is rendered in a panel, tokens included.</li>
+</ul>
+
+<h2>Related inconsistency</h2>
+
+<p>The three auth endpoints return three different shapes:</p>
+
+<div class="tw"><table><thead><tr><th>Endpoint</th><th>Returns</th><th>Sets cookies?</th></tr></thead><tbody>
+<tr><td><code>POST /users/login</code></td><td><code>{user, accessToken, refreshToken, loggedIn}</code></td><td>yes</td></tr>
+<tr><td><code>POST /users/refresh-token</code></td><td><code>{user}</code></td><td>yes</td></tr>
+<tr><td><code>POST /users/register</code></td><td>the created user document</td><td class="c9"><strong>no</strong></td></tr>
+</tbody></table></div>
+
+<p><code>AuthContextProvider</code> feeds all three into the same <code>["currentUser"]</code> cache key. So <code>user.accessToken</code> exists right after login and is <code>undefined</code> after any page reload (which goes through <code>useRefreshUser</code>). <code>Logout.tsx</code> reads it, gets <code>undefined</code>, and sends <code>Authorization: Bearer </code> — which happens to work <em>only</em> because <code>verifyJWT</code> checks the cookie first (<span class="src">auth.middleware.ts:22-24</span>).</p>
+
+<p>This is fragile in a way that is easy to miss, and it is the kind of thing that produces bugs like the one in your most recent commit (“fix: logout screen for playlist”).</p>
+
+<div class="deep"><span class="t">Going deeper · what <code>httpOnly</code> is actually for</span>
+<p><code>httpOnly</code> is widely described as “protects against XSS”, which overstates it and makes bugs like this one easy to justify. It is worth stating the guarantee precisely, because the precise version is what tells you when it has been given away.</p>
+<p><strong><code>httpOnly</code> does not prevent XSS.</strong> If an attacker runs script on your origin, they can already do anything the user can do: read the DOM, call your API with the cookie attached automatically, change the email address, post as the victim. None of that is blocked.</p>
+<p>What it does is much narrower and still worth a great deal: <strong>it stops the credential from leaving the browser.</strong> The attacker can <em>use</em> the session but cannot <em>take</em> it. That is the difference between two very different incidents:</p>
+<ul>
+<li><strong>Session riding.</strong> Bounded by the tab being open, one browser, one device. Ends when the page closes. Cleaning up means fixing the XSS.</li>
+<li><strong>Token theft.</strong> The attacker keeps a credential they can replay from their own machine, at their leisure, for as long as it lives. Cleaning up means revoking sessions — which, per <a href="10.password-change-does-not-revoke-sessions.html">V10</a>, this application currently cannot do.</li>
+</ul>
+<p>So the useful mental model is a one-way valve: <strong>credentials go into the browser and must not come back out into JavaScript.</strong> Every design decision about tokens reduces to whether it keeps that valve intact. A cookie the script cannot read keeps it. A JSON field, <code>localStorage</code>, a <code>window.__TOKEN__</code>, or a token in a URL all break it — and they break it identically, so “at least it is only in memory” is a difference of degree, not of kind.</p>
+<p>The corollary is the one people miss and it is why this document and <a href="03.no-csrf-protection-with-cross-site-cookies.html">V03</a> must ship together: <strong>cookie-only makes CSRF worse.</strong> The cookie is now the sole credential and the browser attaches it automatically to any request, including ones an attacker's page causes. You are trading an exfiltration risk for a forgery risk, and you only come out ahead if you close the forgery side at the same time.</p></div>
+
+<h2>The fix</h2>
+
+<h3>Server: stop returning tokens</h3>
+
+<div class="cw"><span class="lg">ts · loginUser.ts</span><pre><code><i class="k">return</i> res
+  .status(<i class="n">200</i>)
+  .cookie(<i class="s">"accessToken"</i>, newAccessToken, accessTokenCookieOptions)
+  .cookie(<i class="s">"refreshToken"</i>, newRefreshToken, refreshTokenCookieOptions)
+  .json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, <i class="ok">{ user: loggedInUser }</i>, <i class="s">"USER LOGGED IN SUCCESSFULLY"</i>));</code></pre></div>
+
+<p>That is the whole server-side change. Also drop <code>loggedIn: true</code> — the presence of a user object carries that information, and a redundant flag is one more thing to keep consistent.</p>
+
+<p>While in this file, note that <span class="src">refreshAccessToken.ts:33</span> selects <code>-password</code> only, so the <code>user</code> it returns still contains <code>refreshToken</code>. Covered in <a href="08.user-object-overexposure.html">V08</a>.</p>
+
+<h3>Client: remove the token from the logout path</h3>
+
+<div class="cw"><span class="lg">ts · client/src/hooks/data-fetching/useLogout.ts</span><pre><code><i class="k">const</i> useLogout = () =&gt;
+  useMutation({
+    mutationFn: <i class="k">async</i> () =&gt; {
+      <i class="k">const</i> response = <i class="k">await</i> fetch(<i class="s">`${URL}/users/logout`</i>, {
+        method: <i class="s">"POST"</i>,
+        credentials: <i class="s">"include"</i>,
+        headers: { <i class="s">"Content-Type"</i>: <i class="s">"application/json"</i> },
+      });
+      <i class="k">if</i> (!response.ok) <i class="k">throw new</i> Error(<i class="s">"USER LOG OUT FAILED"</i>);
+      <i class="k">return</i> response.json();
+    },
+  });</code></pre></div>
+
+<div class="cw"><span class="lg">ts · client/src/pages/Logout.tsx</span><pre><code><i class="k">const</i> handleSubmit = (event: React.FormEvent&lt;HTMLFormElement&gt;) =&gt; {
+  event.preventDefault();
+  logoutMutate.mutate(<i class="ok">undefined</i>, {
+    onSuccess: () =&gt; { logout(); toggleOpen(); },
+  });
+};</code></pre></div>
+
+<p>The mutation no longer takes an argument, so <code>user?.accessToken</code> is gone. <code>credentials: "include"</code> already sends the cookie, and <code>verifyJWT</code> already prefers the cookie. <strong>The bearer header was never doing anything.</strong></p>
+
+<h3>Type-level enforcement</h3>
+
+<div class="cw"><span class="lg">ts · client/src/constants/responseTypes.ts</span><pre><code><i class="k">export type</i> UserLoginAuthDataType = {
+  user: PublicUser;
+  <i class="c">// accessToken and refreshToken deliberately absent — cookie-only</i>
+};</code></pre></div>
+
+<p>Build the client. <strong>Every error is a place that was reading a token.</strong></p>
+
+<h3>Keep the bearer fallback on the server?</h3>
+
+<p><code>verifyJWT</code> accepts <code>Authorization: Bearer &lt;token&gt;</code> as a fallback (<span class="src">auth.middleware.ts:22-24</span>). Two views:</p>
+
+<ul>
+<li><strong>Keep it.</strong> It makes the API testable from Postman/curl without cookie juggling, and the code comment says that was the intent. It costs nothing security-wise: an attacker who can set an <code>Authorization</code> header already has the token.</li>
+<li><strong>Remove it.</strong> One fewer authentication path, and it removes the temptation to reintroduce body-returned tokens “for the API client”.</li>
+</ul>
+
+<p>I would keep it, but <strong>stop <em>issuing</em> tokens through any channel other than cookies.</strong> The two decisions are independent: accepting a bearer token does not require handing one out in a response body.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><a href="../suggestions/04.unify-auth-session-model.html">S04</a> is where this belongs architecturally. It defines one session shape (<code>{ user }</code>) returned by login, refresh, and a new <code>GET /users/me</code>, which resolves the three-shapes inconsistency described above. <strong>Implement that document; this one is a subset of it.</strong></li>
+<li><a href="03.no-csrf-protection-with-cross-site-cookies.html">V03</a>. Going cookie-only <em>increases</em> CSRF exposure, because the cookie is now the sole credential and it is sent automatically. <strong>These two must ship together.</strong> Cookie-only without CSRF tokens is a net regression.</li>
+<li><a href="10.password-change-does-not-revoke-sessions.html">V10</a> reduces the value of a stolen refresh token by making it revocable. Complementary.</li>
+<li><a href="08.user-object-overexposure.html">V08</a> covers the <code>refreshToken</code> hash still present in the refresh endpoint's user object.</li>
+<li><a href="../suggestions/06.single-http-client-with-interceptors.html">S06</a>. Once tokens are cookie-only, the client never touches a token at all, which simplifies the shared HTTP client to <code>withCredentials: true</code> and nothing else.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="15.smtp-tls-verification-disabled-and-debug-logging.html"><span class="d">Previous</span><span class="t">V15 · SMTP TLS verification disabled</span></a>
+<a class="nx" href="17.auth-middleware-ignores-account-status.html"><span class="d">Next</span><span class="t">V17 · Auth middleware ignores account status</span></a>
+</nav>
+</div></body></html>

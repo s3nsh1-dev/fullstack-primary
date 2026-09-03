@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refresh Rotation Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>14</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 14 of 22</span><i></i><span>Race conditions, concretely</span></p>
+<h1>Fix the refresh-token rotation race that logs users out</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 7 out of 10, worth doing" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">7</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">Worth doing</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: small-medium</strong></dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">generateAccessAndRefreshTokens.ts</span> · <span class="src">user.model.ts</span> · <span class="src">refreshAccessToken.ts</span> · <span class="src">useRefreshUser.ts</span></dd></div>
+<div class="r"><dt>Read first</dt><dd><a href="04.unify-auth-session-model.html">S04</a>. Change (1) below <em>is</em> that document, and it is the change that matters — the other two are refinements.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<p>Refresh tokens rotate on every use, and <strong>rotation is correct and good practice</strong> — it makes a stolen refresh token detectable, because reuse of a rotated token fails.</p>
+
+<p>The problem is that <strong>the client calls the rotating endpoint for something that is not a refresh:</strong></p>
+
+<div class="cw"><span class="lg">ts · client/src/hooks/data-fetching/useRefreshUser.ts</span><pre><code><i class="k">export const</i> useRefreshUser = () =&gt;
+  useQuery({
+    queryKey: [<i class="s">"currentUser"</i>],
+    queryFn: <i class="k">async</i> () =&gt; {
+      <i class="k">const</i> response = <i class="k">await</i> fetch(<i class="s">`${URL}/users/refresh-token`</i>, {
+        credentials: <i class="s">"include"</i>,
+        method: <i class="bad">"POST"</i>,                     <i class="c">// ← rotates, on every page load</i>
+      });
+      <i class="k">if</i> (!response.ok) <i class="k">throw new</i> Error(<i class="s">"Failed to refresh user"</i>);
+      <i class="k">return</i> (<i class="k">await</i> response.json()).data;
+    },
+    staleTime: <i class="n">1000</i> * <i class="n">60</i> * <i class="n">5</i>,
+    refetchOnWindowFocus: <i class="k">false</i>,
+    retry: <i class="k">false</i>,
+  });</code></pre></div>
+
+<p>This runs in <code>AuthContextProvider</code> on <strong>every mount of the app</strong>, to answer “am I logged in?”. So a rotation happens on every page load.</p>
+
+<figure><svg viewBox="0 0 900 390" role="img" aria-label="Two tabs refresh with the same token; the server rotates for the first, fails the comparison for the second, and unsets the stored token, which destroys the first tab's brand new token as well">
+<defs><marker id="rr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="rr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Two tabs, one reload each — this is the ordinary case, not a rare one</text>
+
+<rect x="40" y="26" width="130" height="28" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.2"/>
+<text x="105" y="45" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Tab A</text>
+<rect x="240" y="26" width="130" height="28" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.2"/>
+<text x="305" y="45" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Tab B</text>
+<rect x="490" y="26" width="130" height="28" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.2"/>
+<text x="555" y="45" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Server</text>
+<rect x="740" y="26" width="150" height="28" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.2"/>
+<text x="815" y="45" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">user.refreshToken</text>
+
+<line x1="105" y1="54" x2="105" y2="330" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="305" y1="54" x2="305" y2="330" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="555" y1="54" x2="555" y2="330" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="815" y1="54" x2="815" y2="330" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+<text x="815" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-style:italic" fill="var(--faint)">holds hash(R1)</text>
+
+<text x="330" y="94" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">POST /refresh-token with R1</text>
+<line x1="105" y1="100" x2="551" y2="100" stroke="currentColor" stroke-width="1.3" marker-end="url(#rr2)"/>
+<text x="330" y="120" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">POST /refresh-token with R1 — the same token</text>
+<line x1="305" y1="126" x2="551" y2="126" stroke="currentColor" stroke-width="1.3" marker-end="url(#rr2)"/>
+
+<text x="685" y="150" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--accent)">compare(R1, hash(R1)) → true</text>
+<line x1="555" y1="156" x2="811" y2="156" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rr2)" style="color:var(--accent)"/>
+<text x="685" y="176" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--accent)">store hash(R2)</text>
+<line x1="555" y1="182" x2="811" y2="182" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rr2)" style="color:var(--accent)"/>
+
+<text x="330" y="202" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">200 — Tab A now holds R2</text>
+<line x1="555" y1="208" x2="109" y2="208" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#rr2)" style="color:var(--accent)"/>
+
+<text x="685" y="230" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--k9)">compare(R1, hash(R2)) → false</text>
+<line x1="555" y1="236" x2="811" y2="236" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#rr)"/>
+<text x="685" y="256" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--k9)">$unset refreshToken</text>
+<line x1="555" y1="262" x2="811" y2="262" stroke="var(--k9)" stroke-width="1.6" marker-end="url(#rr)"/>
+
+<text x="330" y="284" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">401 REFRESH TOKEN IS EXPIRED OR USED</text>
+<line x1="555" y1="290" x2="309" y2="290" stroke="var(--k9)" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#rr)"/>
+
+<rect x="0" y="308" width="900" height="44" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.6"/>
+<text x="14" y="328" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">The <tspan font-family="var(--mono)">$unset</tspan> destroys Tab A's brand-new R2 as well.</text>
+<text x="14" y="344" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">Both tabs are logged out — and so is every other device, because there is only one stored token for the whole account.</text>
+
+<text x="0" y="376" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">That <tspan font-family="var(--mono)" font-size="10px">$unset</tspan> is deliberate, and correct: it is the standard reuse-detection response, on the theory that a replayed token means theft. <tspan font-weight="600" fill="var(--ink)">Here it fires on ordinary concurrency.</tspan></text>
+</svg><figcaption>Every trigger is routine: two tabs both reloaded, one tab plus a phone, a double-clicked refresh, or any request storm after the access token expires. <b><code>staleTime: 5 min</code> does not help</b> — it prevents refetches within a session, and a page reload is a fresh cache. Every hard navigation rotates.</figcaption></figure>
+
+<h2>Proposed picture</h2>
+
+<p>Three changes. <strong>The first is by far the most important.</strong></p>
+
+<h3>1. Stop using <code>/refresh-token</code> for session bootstrap</h3>
+
+<div class="cw"><span class="lg">the division</span><pre><code>GET  /users/me            → who am I?             <i class="ok">no side effects</i>
+POST /users/refresh-token → my access token died  <i class="k">rotates</i></code></pre></div>
+
+<p>With this, refresh happens only when an access token actually expires — roughly once every 15 minutes of active use, rather than on every page load. <strong>The race window shrinks from “every navigation” to “the rare moment two requests both 401 simultaneously”.</strong> Full design in <a href="04.unify-auth-session-model.html">S04</a>.</p>
+
+<h3>2. Deduplicate refresh on the client</h3>
+
+<div class="cw"><span class="lg">ts · client/src/lib/apiClient.ts</span><pre><code><i class="k">let</i> refreshPromise: Promise&lt;<i class="k">void</i>&gt; | <i class="k">null</i> = <i class="k">null</i>;
+
+<i class="k">const</i> refreshSession = (): Promise&lt;<i class="k">void</i>&gt; =&gt; {
+  refreshPromise ??= apiClient
+    .post(<i class="s">"/users/refresh-token"</i>)
+    .then(() =&gt; <i class="k">undefined</i>)
+    .finally(() =&gt; { refreshPromise = <i class="k">null</i>; });
+  <i class="k">return</i> refreshPromise;
+};</code></pre></div>
+
+<p>Detailed in <a href="06.single-http-client-with-interceptors.html">S06</a>. This handles concurrency <em>within one tab</em>. <strong>It cannot help across tabs</strong> — for that you need (3), or a <code>BroadcastChannel</code> lock, which is more machinery than this problem warrants.</p>
+
+<h3>3. Server-side grace window</h3>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="The verifier returns one of three states: current triggers a normal rotation, grace issues only a new access token without rotating again, and invalid triggers reuse detection">
+<defs><marker id="gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--faint)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three outcomes instead of two</text>
+
+<rect x="330" y="28" width="240" height="40" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.3"/>
+<text x="450" y="53" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">verifyRefreshToken(…)</text>
+
+<line x1="450" y1="68" x2="450" y2="86" stroke="var(--faint)" stroke-width="1.3"/>
+<line x1="150" y1="86" x2="750" y2="86" stroke="var(--faint)" stroke-width="1.3"/>
+<line x1="150" y1="86" x2="150" y2="106" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#gw)"/>
+<line x1="450" y1="86" x2="450" y2="106" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#gw)"/>
+<line x1="750" y1="86" x2="750" y2="106" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#gw)"/>
+
+<rect x="20" y="110" width="260" height="80" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="150" y="132" text-anchor="middle" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">"current"</text>
+<text x="150" y="152" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">matches the stored hash</text>
+<text x="150" y="174" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">normal rotation</text>
+
+<rect x="320" y="110" width="260" height="80" rx="3" fill="var(--surface2)" stroke="var(--k5)" stroke-width="1.8"/>
+<text x="450" y="132" text-anchor="middle" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k5)">"grace"</text>
+<text x="450" y="152" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">matches the previous hash, &lt; 30 s old</text>
+<text x="450" y="174" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k5)">new access token, NO rotation</text>
+
+<rect x="620" y="110" width="260" height="80" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="750" y="132" text-anchor="middle" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k9)">"invalid"</text>
+<text x="750" y="152" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">a long-dead token — genuine reuse</text>
+<text x="750" y="174" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">$unset + bump tokenVersion</text>
+
+<text x="0" y="222" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The middle branch <tspan font-weight="600" fill="var(--ink)">deliberately does not rotate again</tspan> — rotating on a grace hit would restart the race. A fresh access token is enough, because the</text>
+<text x="0" y="238" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">client's refresh cookie is already the current one from the concurrent request. 30 seconds is long enough for real concurrency and too short to replay a stolen token.</text>
+</svg><figcaption>The grace window accepts <b>exactly one generation back</b>, and only briefly. That is what preserves the security property — genuine reuse of an old token still trips detection and still logs every device out, which is the correct response to actual theft.</figcaption></figure>
+
+<div class="cw"><span class="lg">ts · server/src/utils/refreshTokenSecurity.ts</span><pre><code><i class="k">const</i> GRACE_MS = <i class="n">30_000</i>;
+
+<i class="k">export const</i> verifyRefreshToken = <i class="k">async</i> (
+  incoming: string,
+  user: { refreshToken?: string; previousRefreshToken?: string; previousTokenExpiry?: Date | <i class="k">null</i> }
+): Promise&lt;<i class="s">"current"</i> | <i class="s">"grace"</i> | <i class="s">"invalid"</i>&gt; =&gt; {
+  <i class="k">if</i> (user.refreshToken &amp;&amp; (<i class="k">await</i> bcrypt.compare(incoming, user.refreshToken))) {
+    <i class="k">return</i> <i class="s">"current"</i>;
+  }
+  <i class="k">const</i> graceValid =
+    user.previousRefreshToken &amp;&amp;
+    user.previousTokenExpiry &amp;&amp;
+    user.previousTokenExpiry.getTime() &gt; Date.now() &amp;&amp;
+    (<i class="k">await</i> bcrypt.compare(incoming, user.previousRefreshToken));
+
+  <i class="k">return</i> graceValid ? <i class="s">"grace"</i> : <i class="s">"invalid"</i>;
+};</code></pre></div>
+
+<div class="cw"><span class="lg">ts · refreshAccessToken.ts</span><pre><code><i class="k">const</i> state = <i class="k">await</i> verifyRefreshToken(incomingRefreshToken, user);
+
+<i class="k">if</i> (state === <i class="s">"invalid"</i>) {
+  <i class="c">// genuine reuse of a long-dead token → treat as theft</i>
+  <i class="k">await</i> User.updateOne({ _id: user._id }, {
+    $unset: { refreshToken: <i class="n">1</i>, previousRefreshToken: <i class="n">1</i>, previousTokenExpiry: <i class="n">1</i> },
+    $inc: { tokenVersion: <i class="n">1</i> },
+  });
+  <i class="k">throw new</i> ApiError(<i class="n">401</i>, <i class="s">"REFRESH TOKEN IS EXPIRED OR USED"</i>);
+}
+
+<i class="k">if</i> (state === <i class="s">"grace"</i>) {
+  <i class="ok">// A concurrent request already rotated. Do not rotate again.</i>
+  <i class="k">const</i> accessToken = <i class="k">await</i> user.generateAccessToken();
+  <i class="k">return</i> res
+    .status(<i class="n">200</i>)
+    .cookie(<i class="s">"accessToken"</i>, accessToken, accessTokenCookieOptions)
+    .json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, { user: safe(user) }, <i class="s">"ACCESS TOKEN REFRESHED"</i>));
+}
+
+<i class="c">// state === "current" → normal rotation</i></code></pre></div>
+
+<h2>Also worth fixing here</h2>
+
+<p><strong><code>compareRefreshToken</code> has a plaintext fallback</strong> — a migration shim from when tokens were stored in plaintext. It also uses <code>===</code>, which is not constant-time:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">if</i> (!isBcryptHash(stored)) {
+  <i class="k">return</i> incoming === stored;      <i class="bad">// legacy plaintext comparison</i>
+}</code></pre></div>
+
+<p>Once no plaintext tokens remain — check with <code>db.users.countDocuments({ refreshToken: { $not: /^\$2/, $ne: "" } })</code> — delete the branch.</p>
+
+<p><strong><code>retry: false</code> on the bootstrap query</strong> means a transient failure is a logout. A dropped connection during refresh is indistinguishable from an invalid token to this client. Distinguish them:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code>retry: (failureCount, error) =&gt;
+  isAxiosError(error) &amp;&amp; error.response?.status === <i class="n">401</i> ? <i class="k">false</i> : failureCount &lt; <i class="n">2</i>,</code></pre></div>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Depends on</strong> <a href="04.unify-auth-session-model.html">S04</a>. Change (1) <em>is</em> that document. Do it first; changes (2) and (3) are much less valuable without it.</li>
+<li><strong>Overlaps with</strong> <a href="06.single-http-client-with-interceptors.html">S06</a>, which contains change (2). Implement it once, there.</li>
+<li><a href="../vulnerabilities/10.password-change-does-not-revoke-sessions.html">V10</a> clears <code>refreshToken</code> on a password change. <strong>Make sure it also clears <code>previousRefreshToken</code></strong> — otherwise the grace window resurrects a session the user just revoked. That is the one way these two documents can conflict; the <code>$unset</code> in the <code>invalid</code> branch above shows the correct shape.</li>
+<li><a href="../vulnerabilities/16.tokens-returned-in-response-body.html">V16</a>. The <code>grace</code> branch above returns only <code>{ user }</code>, consistent with that document.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="13.add-a-test-suite.html"><span class="d">Previous</span><span class="t">S13 · Add a test suite</span></a>
+<a class="nx" href="15.deterministic-feed-pagination.html"><span class="d">Next</span><span class="t">S15 · Deterministic feed pagination</span></a>
+</nav>
+</div></body></html>

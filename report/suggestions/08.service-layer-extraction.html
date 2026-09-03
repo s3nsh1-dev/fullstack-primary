@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Layer Extraction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>08</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 08 of 22</span><i></i><span>Architecture</span></p>
+<h1>Extract a service layer, and collapse the duplicated controllers</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 7 out of 10, worth doing" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">7</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">Worth doing</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: large.</strong> Best done incrementally, module by module</dd></div>
+<div class="r"><dt>Location</dt><dd>new <span class="src">server/src/services/</span> · most controllers</dd></div>
+<div class="r"><dt>Defer this</dt><dd>Correct, and the right shape for a large team. <strong>For a solo project it is a lot of work for benefits you feel mostly at scale.</strong> Do it only after <a href="02.central-validation-layer.html">S02</a> and <a href="13.add-a-test-suite.html">S13</a> — and then do one module and stop to see whether you like it.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<p>Controllers do everything: HTTP parsing, validation, authorization, database queries, aggregation pipelines, and response formatting. There are 60+ controller files and no layer beneath them.</p>
+
+<p>The visible consequence is duplication. <strong>The duplication is where the inconsistencies live</strong> — and that, not the line count, is the argument for the layer.</p>
+
+<figure><svg viewBox="0 0 900 330" role="img" aria-label="Five real bugs, each caused by a file being copied and one detail not being updated in the copy">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Five bugs, one cause — a copy that was not updated</text>
+
+<text x="0" y="38" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">COPIED FROM → TO</text>
+<text x="380" y="38" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">WHAT WAS NOT UPDATED</text>
+<text x="690" y="38" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">THE RESULT</text>
+
+<rect x="0" y="46" width="900" height="46" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="64" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">getPlaylistById</text>
+<text x="12" y="80" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">→ getUserPlaylists</text>
+<text x="380" y="72" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">the <tspan font-family="var(--mono)">isPublished</tspan> filter in the $lookup</text>
+<text x="690" y="72" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">the list leaks unpublished videos</text>
+
+<rect x="0" y="98" width="900" height="46" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="116" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">getVideoComments</text>
+<text x="12" y="132" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">→ getTweetComments</text>
+<text x="380" y="124" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">Like.exists({ video: tweet_ID })</text>
+<text x="690" y="124" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">isLiked is always false there</text>
+
+<rect x="0" y="150" width="900" height="46" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="168" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">(a route with auth)</text>
+<text x="12" y="184" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">→ getCommentsComment</text>
+<text x="380" y="176" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">toObjectId(String(req.user?._id))</text>
+<text x="690" y="176" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">ObjectId("undefined") → 500</text>
+
+<rect x="0" y="202" width="900" height="46" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="220" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">deleteVideo · deleteTweet</text>
+<text x="12" y="236" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">→ deleteComment</text>
+<text x="380" y="228" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">deleteMany → findOneAndDelete</text>
+<text x="690" y="228" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">orphaned likes — V20</text>
+
+<rect x="0" y="254" width="900" height="46" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="12" y="272" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">ten paginated controllers</text>
+<text x="12" y="288" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">→ each other</text>
+<text x="380" y="280" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">havePrevPage / hasPrevPage / hasPreviousPage</text>
+<text x="690" y="280" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">three names for one field</text>
+
+<text x="0" y="322" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Not one of these is a misunderstanding. Each is a correct implementation, copied, with one line that needed changing and was not. <tspan font-weight="600" fill="var(--ink)">That is what a missing layer costs.</tspan></text>
+</svg><figcaption><code>getAllVideos.ts</code> and <code>getAllVideosWithoutRestriction.ts</code> make the point most plainly: 97 and 99 lines that differ in <b>two places</b> — where the viewer id comes from, and whether <code>isPublished</code> is in the match. Everything else is identical, including the bugs.</figcaption></figure>
+
+<h2>Proposed picture</h2>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="Three layers with distinct responsibilities: the route owns HTTP shape, the controller translates between HTTP and the domain, and the service holds business rules and database access">
+<defs><marker id="ly" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three layers, three responsibilities</text>
+
+<rect x="0" y="30" width="900" height="52" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="16" y="52" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">route</text>
+<text x="160" y="52" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">HTTP shape — path, middleware chain, schema</text>
+<text x="160" y="70" style="font-family:var(--ui);font-size:9.5px" fill="var(--faint)">requireAuth | optionalAuth · validate(schema) · rate limiter</text>
+<line x1="450" y1="82" x2="450" y2="98" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#ly)"/>
+
+<rect x="0" y="102" width="900" height="52" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="16" y="124" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">controller</text>
+<text x="160" y="124" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">translate HTTP ↔ domain</text>
+<text x="160" y="142" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--k9)">no business logic, no queries — this is the rule that makes the layer worth having</text>
+<line x1="450" y1="154" x2="450" y2="170" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#ly)"/>
+
+<rect x="0" y="174" width="900" height="52" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="16" y="196" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">service</text>
+<text x="160" y="196" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">business rules, authorization, database access</text>
+<text x="160" y="214" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">findVisibleVideo() · visibilityFilter() · toggleLike() — one definition each</text>
+
+<text x="0" y="244" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The bottom layer is also the only one that is unit-testable without HTTP — which is the main practical reason to build it at all.</text>
+</svg><figcaption>The value is not the folder. It is that <code>findVisibleVideo</code> encodes <em>one specific business rule</em> in one place, so the rule cannot drift into six copies. <b>A generic <code>findById&lt;T&gt;</code> encodes nothing</b> and would push the interesting part — the visibility check — straight back into the controllers where the duplication started.</figcaption></figure>
+
+<h3>Example: the video read path</h3>
+
+<div class="cw"><span class="lg">ts · server/src/services/video.service.ts</span><pre><code><i class="k">type</i> Viewer = { _id: Types.ObjectId } | <i class="k">undefined</i>;
+
+<i class="c">/**
+ * The single definition of "can this viewer see this video".
+ * Every read path goes through here so the rule cannot drift.
+ */</i>
+<i class="k">export const</i> findVisibleVideo = <i class="k">async</i> (videoId: string, viewer: Viewer) =&gt; {
+  <i class="k">const</i> video = <i class="k">await</i> Video.findById(videoId).populate(<i class="s">"owner"</i>, PUBLIC_USER_FIELDS);
+  <i class="k">if</i> (!video) <i class="k">throw new</i> ApiError(<i class="n">404</i>, <i class="s">"VIDEO NOT FOUND"</i>);
+
+  <i class="k">const</i> viewerOwnsIt = viewer &amp;&amp; isOwner(video.owner._id, viewer._id);
+  <i class="k">if</i> (!video.isPublished &amp;&amp; !viewerOwnsIt) {
+    <i class="k">throw new</i> ApiError(<i class="n">404</i>, <i class="s">"VIDEO NOT FOUND"</i>);   <i class="c">// 404, not 403 — do not confirm existence</i>
+  }
+  <i class="k">return</i> video;
+};
+
+<i class="c">/** Visibility filter for list queries. One place, used by every listing. */</i>
+<i class="k">export const</i> visibilityFilter = (ownerId: Types.ObjectId, viewer: Viewer) =&gt;
+  viewer &amp;&amp; String(viewer._id) === String(ownerId)
+    ? { owner: ownerId }                          <i class="c">// own channel: include drafts</i>
+    : { owner: ownerId, isPublished: <i class="k">true</i> };      <i class="c">// anyone else: published only</i>
+
+<i class="k">export const</i> listVideosByOwner = <i class="k">async</i> (
+  ownerId: Types.ObjectId,
+  viewer: Viewer,
+  { skip, limit, sortField, sortDir, search }: ListOptions
+) =&gt; {
+  <i class="k">const</i> match: Record&lt;string, unknown&gt; = visibilityFilter(ownerId, viewer);
+  <i class="k">if</i> (search) {
+    <i class="k">const</i> re = <i class="k">new</i> RegExp(escapeRegex(search), <i class="s">"i"</i>);
+    match.$or = [{ title: re }, { description: re }];
+  }
+  <i class="k">const</i> [result] = <i class="k">await</i> Video.aggregate([
+    { $match: match },
+    { $sort: { [sortField]: sortDir } },
+    { $facet: { data: [{ $skip: skip }, { $limit: limit }, { $project: VIDEO_CARD_PROJECTION }],
+                totalCount: [{ $count: <i class="s">"count"</i> }] } },
+  ]);
+  <i class="k">return</i> { videos: result.data, total: result.totalCount[<i class="n">0</i>]?.count ?? <i class="n">0</i> };
+};</code></pre></div>
+
+<p>Both video-list controllers collapse to one:</p>
+
+<div class="cw"><span class="lg">ts · getAllVideos.ts</span><pre><code><i class="k">export const</i> getAllVideos = asyncHandler(<i class="k">async</i> (req, res) =&gt; {
+  <i class="k">const</i> { ownerId } = req.validatedQuery <i class="k">as</i> VideoListQuery;
+  <i class="k">const</i> page = getPageParams(req);
+
+  <i class="k">const</i> { videos, total } = <i class="k">await</i> listVideosByOwner(
+    toObjectId(ownerId), req.user, { ...page, ...sortFrom(req) }
+  );
+
+  <i class="k">return</i> res.status(<i class="n">200</i>).json(
+    <i class="k">new</i> ApiResponse(<i class="n">200</i>, { videos, ...buildPageMeta(total, page) }, <i class="s">"VIDEOS FETCHED SUCCESSFULLY"</i>)
+  );
+});</code></pre></div>
+
+<p><code>getAllVideosWithoutRestriction.ts</code> is <strong>deleted</strong>. Its behaviour — “show me my own drafts too” — is now what <code>visibilityFilter</code> does automatically when the viewer is the owner. <strong>That is not just less code: it is the fix for the <code>getUserPlaylists</code> leak above</strong>, because the same filter now applies wherever videos are listed.</p>
+
+<h3>Example: the polymorphic like toggle</h3>
+
+<div class="cw"><span class="lg">ts · server/src/services/like.service.ts</span><pre><code><i class="k">type</i> LikeTarget = <i class="s">"video"</i> | <i class="s">"comment"</i> | <i class="s">"tweet"</i>;
+
+<i class="k">const</i> MODEL: Record&lt;LikeTarget, Model&lt;<i class="k">any</i>&gt;&gt; = { video: Video, comment: Comment, tweet: Tweet };
+
+<i class="k">export const</i> toggleLike = <i class="k">async</i> (target: LikeTarget, targetId: string, userId: Types.ObjectId) =&gt; {
+  <i class="ok">const exists = await MODEL[target].exists({ _id: targetId });</i>
+  <i class="ok">if (!exists) throw new ApiError(404, `${target.toUpperCase()} NOT FOUND`);</i>
+
+  <i class="k">try</i> {
+    <i class="k">await</i> Like.create({ [target]: targetId, likedBy: userId });
+    <i class="k">return</i> { liked: <i class="k">true</i> };
+  } <i class="k">catch</i> (error: <i class="k">any</i>) {
+    <i class="k">if</i> (error?.code !== <i class="n">11000</i>) <i class="k">throw</i> error;      <i class="c">// relies on the unique index</i>
+    <i class="k">await</i> Like.deleteOne({ [target]: targetId, likedBy: userId });
+    <i class="k">return</i> { liked: <i class="k">false</i> };
+  }
+};
+
+<i class="k">export const</i> countLikes = (target: LikeTarget, targetId: string) =&gt;
+  Like.countDocuments({ [target]: targetId });
+
+<i class="k">export const</i> hasLiked = <i class="k">async</i> (target: LikeTarget, targetId: string, userId?: Types.ObjectId) =&gt;
+  userId ? Boolean(<i class="k">await</i> Like.exists({ [target]: targetId, likedBy: userId })) : <i class="k">false</i>;</code></pre></div>
+
+<p>Six controller files become three thin handlers over one service. And <code>toggleLike</code> adds a check <strong>none of the three currently has</strong>: the target must exist. Today you can like a nonexistent video ID and a <code>Like</code> document is created pointing at nothing.</p>
+
+<h2>What not to do</h2>
+
+<p><strong>Do not create an abstract <code>BaseService</code> with generic CRUD.</strong> It looks like the same idea and it is not. Generic CRUD pushes the interesting part — the authorization rule and the visibility filter — back into the controller, which is where the duplication started. The value here is that <code>findVisibleVideo</code> encodes a <em>specific business rule</em> in one place. A generic <code>findById&lt;T&gt;</code> encodes nothing.</p>
+
+<p><strong>Do not do this all at once.</strong> The migration order below is by value, not by module count.</p>
+
+<h2>Migration order</h2>
+
+<ol>
+<li><strong><span class="src">video.service.ts</span>.</strong> Highest duplication, and it carries the <code>isPublished</code> fix (<a href="../vulnerabilities/11.unpublished-videos-readable-by-id.html">V11</a>) and the <code>getUserPlaylists</code> leak.</li>
+<li><strong><span class="src">like.service.ts</span>.</strong> Six files to three, and it needs the unique indexes from <a href="07.database-indexes-and-unique-constraints.html">S07</a>.</li>
+<li><strong><span class="src">comment.service.ts</span>.</strong> One aggregation builder for the three fetch handlers; fixes the <code>tweet_ID</code>-as-<code>video</code> bug and the <code>ObjectId("undefined")</code> crash.</li>
+<li><strong><span class="src">user.service.ts</span>.</strong> Projections and the visibility rules for deactivated/suspended accounts.</li>
+</ol>
+
+<p>Each step ships independently. Nothing else needs to change while a module is being migrated.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Fixes as a side effect:</strong> <a href="../vulnerabilities/11.unpublished-videos-readable-by-id.html">V11</a> (via <code>findVisibleVideo</code>), part of <a href="../vulnerabilities/20.silent-authorization-failures.html">V20</a> (the <code>deleteComment</code> bug), and the copy-paste bugs listed above that are not filed separately because they are ordinary bugs rather than vulnerabilities.</li>
+<li><strong>Depends on</strong> <a href="07.database-indexes-and-unique-constraints.html">S07</a> for the <code>toggleLike</code> rewrite.</li>
+<li><strong>Depends on</strong> <a href="05.optional-auth-middleware.html">S05</a> for the <code>viewer</code> argument. Without it, <code>findVisibleVideo</code> cannot tell the owner from anyone else.</li>
+<li><a href="09.shared-pagination-contract.html">S09</a> supplies <code>getPageParams</code> / <code>buildPageMeta</code>.</li>
+<li><a href="12.atomic-cascade-deletes.html">S12</a> puts the delete cascades in these same service modules.</li>
+<li><a href="13.add-a-test-suite.html">S13</a>. Services are directly unit-testable without HTTP, which is the main practical reason to build this layer at all.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="07.database-indexes-and-unique-constraints.html"><span class="d">Previous</span><span class="t">S07 · Indexes and unique constraints</span></a>
+<a class="nx" href="09.shared-pagination-contract.html"><span class="d">Next</span><span class="t">S09 · One pagination contract</span></a>
+</nav>
+</div></body></html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structured Logging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>11</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 11 of 22</span><i></i><span>Observability</span></p>
+<h1>Structured logging: redaction, request IDs, correct levels</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 7 out of 10, worth doing" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">7</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">Worth doing</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: small.</strong> One middleware rewrite, one helper, logger config changes</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">logger.service.ts</span> · <span class="src">requestLogger.middleware.ts</span> · new <span class="src">utils/redact.ts</span></dd></div>
+<div class="r"><dt>Credit where due</dt><dd>The Winston setup is <strong>more thought-through than most</strong> — level-filtered transports, JSON in production, a colourised dev format, rotation. The problems are in <em>what</em> gets logged and <em>when</em>, not the setup.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<ul>
+<li><strong>Secrets are logged.</strong> <span class="src">requestLogger.middleware.ts:18-22</span> writes <code>req.body</code> for every POST/PUT/PATCH. A plaintext password is currently in <span class="src">server/logs/http.log</span>. Full detail in <a href="../vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a>.</li>
+<li><strong>File transports only exist in production.</strong> Lines 42-93 are wrapped in <code>if (env.NODE_ENV === "production")</code>. Yet <span class="src">server/logs/</span> contains populated files — so this ran with <code>NODE_ENV=production</code> at some point, presumably locally. <strong>The “production-only” guard is not the safety net it looks like.</strong></li>
+<li><strong>No request correlation.</strong> Two log lines per request with no shared identifier.</li>
+<li><strong>Client IP is commented out everywhere.</strong> <span class="src">requestLogger.middleware.ts:14</span>, <span class="src">error.middleware.ts:150</span>, <span class="src">logger.service.ts:142</span> all have <code>// ip: req.ip</code> disabled — presumably because it returned the proxy address without <code>trust proxy</code>, so the field was useless and got commented out rather than fixed.</li>
+<li><strong>Level misuse.</strong> <span class="src">cloudinary.ts:28-36</span> logs upload failures at <code>info</code>, with the message <code>"FAILED: ISSUE IN FILE DELETION"</code> — so a Cloudinary outage appears in <span class="src">info.log</span> as a file-deletion notice.</li>
+<li><strong>Errors are logged twice.</strong> <span class="src">contact.controller.ts:32</span> logs the error, then throws, which <span class="src">error.middleware.ts:148</span> logs again.</li>
+</ul>
+
+<figure><svg viewBox="0 0 900 320" role="img" aria-label="Today two uncorrelated log lines and an unlinked error make a user report untraceable; with a request ID one line, the error and the user's report all carry the same identifier">
+<defs><marker id="lg2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">“It broke” — tracing one user's report</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">TODAY</text>
+<rect x="0" y="52" width="280" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/>
+<text x="12" y="72" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">http.log  "Incoming request"  POST /login</text>
+<rect x="0" y="86" width="280" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/>
+<text x="12" y="106" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">http.log  "Request completed"  500</text>
+<rect x="0" y="120" width="280" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/>
+<text x="12" y="140" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">error.log  "unhandled error"  …</text>
+
+<text x="300" y="72" style="font-family:var(--ui);font-size:10px" fill="var(--k9)">← which start does this belong to?</text>
+<text x="300" y="106" style="font-family:var(--ui);font-size:10px" fill="var(--k9)">← under concurrent traffic, unknowable</text>
+<text x="300" y="140" style="font-family:var(--ui);font-size:10px" fill="var(--k9)">← and this ties to neither</text>
+
+<rect x="600" y="52" width="300" height="98" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.6"/>
+<text x="750" y="82" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">the user says “it broke”</text>
+<text x="750" y="104" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">you have a timestamp and a guess</text>
+<text x="750" y="126" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">and three unrelated lines</text>
+
+<text x="0" y="192" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">WITH A REQUEST ID</text>
+<rect x="0" y="202" width="280" height="30" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/>
+<text x="12" y="222" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">requestId: 7f3c…  route: /users/login  500</text>
+<rect x="0" y="236" width="280" height="30" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/>
+<text x="12" y="256" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">requestId: 7f3c…  unhandled error  …</text>
+
+<line x1="284" y1="234" x2="332" y2="234" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#lg2)"/>
+<rect x="338" y="202" width="240" height="64" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="458" y="228" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">x-request-id: 7f3c…</text>
+<text x="458" y="248" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">returned in the header AND the error body</text>
+<line x1="580" y1="234" x2="628" y2="234" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#lg2)"/>
+
+<rect x="634" y="202" width="266" height="64" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="767" y="228" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">“it broke — 7f3c…”</text>
+<text x="767" y="250" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">one grep, exact match, every line</text>
+
+<text x="0" y="298" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">This is the highest-value diagnostic feature you can add, and it costs two lines.</text>
+<text x="0" y="314" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">It also halves log volume, because one line per request replaces two — and the correlation problem for the common case disappears entirely.</text>
+</svg><figcaption>The other change hiding in that top line: log <code>req.route?.path</code>, not <code>req.originalUrl</code>. You get <code>/api/v1/users/profile/:userId</code> rather than <code>/api/v1/users/profile/68f2a…</code> — <b>which makes logs aggregatable by endpoint and stops user IDs appearing in every line.</b></figcaption></figure>
+
+<h2>Proposed picture</h2>
+
+<h3>Redaction helper</h3>
+
+<div class="cw"><span class="lg">ts · server/src/utils/redact.ts</span><pre><code><i class="k">const</i> SENSITIVE = <i class="k">new</i> Set([
+  <i class="s">"password"</i>, <i class="s">"currentpassword"</i>, <i class="s">"newpassword"</i>, <i class="s">"confirmpassword"</i>,
+  <i class="s">"token"</i>, <i class="s">"accesstoken"</i>, <i class="s">"refreshtoken"</i>, <i class="s">"authorization"</i>, <i class="s">"cookie"</i>,
+  <i class="s">"apikey"</i>, <i class="s">"api_key"</i>, <i class="s">"secret"</i>, <i class="s">"signature"</i>, <i class="s">"csrftoken"</i>,
+]);
+
+<i class="k">const</i> MAX_DEPTH = <i class="n">6</i>;
+<i class="k">const</i> MAX_STRING = <i class="n">512</i>;
+
+<i class="k">export const</i> redact = (value: unknown, depth = <i class="n">0</i>): unknown =&gt; {
+  <i class="k">if</i> (depth &gt; MAX_DEPTH) <i class="k">return</i> <i class="s">"[TRUNCATED]"</i>;
+  <i class="k">if</i> (<i class="k">typeof</i> value === <i class="s">"string"</i>) {
+    <i class="k">return</i> value.length &gt; MAX_STRING ? <i class="s">`${value.slice(0, MAX_STRING)}…[${value.length}]`</i> : value;
+  }
+  <i class="k">if</i> (value === <i class="k">null</i> || <i class="k">typeof</i> value !== <i class="s">"object"</i>) <i class="k">return</i> value;
+  <i class="k">if</i> (Array.isArray(value)) <i class="k">return</i> value.slice(<i class="n">0</i>, <i class="n">50</i>).map((v) =&gt; redact(v, depth + <i class="n">1</i>));
+
+  <i class="k">return</i> Object.fromEntries(
+    Object.entries(value <i class="k">as</i> Record&lt;string, unknown&gt;).map(([k, v]) =&gt;
+      SENSITIVE.has(k.toLowerCase()) ? [k, <i class="ok">"[REDACTED]"</i>] : [k, redact(v, depth + <i class="n">1</i>)]
+    )
+  );
+};</code></pre></div>
+
+<p><strong>Depth and length caps matter as much as the key filter.</strong> A deeply nested or enormous object logged per request will fill a disk faster than any secret leak will hurt you.</p>
+
+<h3>Request logger</h3>
+
+<div class="cw"><span class="lg">ts · server/src/middleware/requestLogger.middleware.ts</span><pre><code><i class="k">export function</i> requestLogger(req: Request, res: Response, next: NextFunction): <i class="k">void</i> {
+  <i class="k">const</i> startTime = process.hrtime.bigint();
+  <i class="k">const</i> requestId = req.get(<i class="s">"x-request-id"</i>) ?? randomUUID();
+
+  req.requestId = requestId;
+  res.setHeader(<i class="s">"x-request-id"</i>, requestId);
+
+  res.on(<i class="ok">"finish"</i>, () =&gt; {
+    <i class="k">const</i> durationMs = Number(process.hrtime.bigint() - startTime) / <i class="n">1e6</i>;
+
+    <i class="k">const</i> entry = {
+      requestId,
+      method: req.method,
+      route: <i class="ok">req.route?.path ?? req.path</i>,
+      status: res.statusCode,
+      durationMs: Math.round(durationMs),
+      ip: req.ip,
+      userId: req.user?._id ? String(req.user._id) : <i class="k">undefined</i>,
+      <i class="c">// deliberately absent: body, query values, headers</i>
+    };
+
+    <i class="k">if</i> (res.statusCode &gt;= <i class="n">500</i>) logService.error(<i class="s">"request failed"</i>, <i class="k">undefined</i>, entry);
+    <i class="k">else if</i> (res.statusCode &gt;= <i class="n">400</i>) logService.warn(<i class="s">"request rejected"</i>, entry);
+    <i class="k">else</i> logService.http(<i class="s">"request"</i>, entry);
+  });
+
+  next();
+}</code></pre></div>
+
+<p>Five changes: <strong>one line per request</strong> instead of two; <strong><code>res.on("finish")</code></strong> instead of monkey-patching <code>res.end</code> with a cast, which is fragile and interacts badly with streaming responses; <strong>the route pattern</strong> rather than the full URL; <strong>level follows status</strong>, so a 500 belongs in <span class="src">error.log</span>; and <strong><code>ip</code> re-enabled</strong>, which works correctly once <code>app.set("trust proxy", 1)</code> is in place.</p>
+
+<h3>Return the ID to the client</h3>
+
+<div class="cw"><span class="lg">ts · error.middleware.ts</span><pre><code>logService.error(<i class="s">"unhandled error"</i>, error, {
+  requestId: req.requestId,
+  route: req.route?.path ?? req.path,
+  method: req.method,
+  userId: req.user?._id ? String(req.user._id) : <i class="k">undefined</i>,
+  body: <i class="ok">redact(req.body)</i>,        <i class="c">// redacted, and only for 5xx</i>
+});
+
+res.status(errorResponse.statusCode).json({
+  success: <i class="k">false</i>,
+  message: errorResponse.message,
+  errors: errorResponse.errors ?? <i class="k">null</i>,
+  <i class="ok">requestId: req.requestId,</i>
+  ...(errorResponse.stack &amp;&amp; { stack: errorResponse.stack }),
+  data: <i class="k">null</i>,
+});</code></pre></div>
+
+<h3>Logger config</h3>
+
+<div class="cw"><span class="lg">ts · server/src/services/logger.service.ts</span><pre><code><i class="k">const</i> fileTransportsEnabled =
+  env.NODE_ENV === <i class="s">"production"</i> || process.env.LOG_TO_FILE === <i class="s">"true"</i>;
+
+<i class="k">const</i> winstonInstance = winston.createLogger({
+  level: logLevel,
+  format: logFormat,
+  transports: [ <i class="c">/* ... */</i> ],
+  <i class="ok">exceptionHandlers: [new winston.transports.Console({ format: logFormat })],</i>
+  <i class="ok">rejectionHandlers: [new winston.transports.Console({ format: logFormat })],</i>
+  exitOnError: <i class="k">false</i>,
+});</code></pre></div>
+
+<p>Decouple file logging from <code>NODE_ENV</code>, so you can enable it locally without pretending to be production — <strong>which is how a real password ended up in <span class="src">logs/http.log</span>.</strong></p>
+
+<h3>Fix the level misuse</h3>
+
+<div class="cw"><span class="lg">ts · server/src/utils/cloudinary.ts</span><pre><code>} <i class="k">catch</i> (error) {
+  logService.<i class="ok">error</i>(<i class="s">"cloudinary upload failed"</i>, error, { localFilePath, folderName });
+  <i class="k">await</i> fs.unlink(localFilePath).catch(() =&gt; {});
+  <i class="ok">throw new ApiError(502, "MEDIA UPLOAD FAILED");</i>   <i class="c">// was: silently return undefined</i>
+}</code></pre></div>
+
+<p><strong>Rethrowing rather than returning <code>undefined</code> is the important part.</strong> Every caller currently does <code>if (!uploaded) throw new ApiError(400, "...")</code>, converting an upstream provider failure into a 400 that blames the client. It should be a 502. (Moot if you adopt <a href="10.direct-to-cloudinary-uploads.html">S10</a>, which removes this function.)</p>
+
+<h2>Retention and shipping</h2>
+
+<p><code>maxsize: 5MB, maxFiles: 5</code> gives 25 MB per level, which is reasonable — but it is <em>size</em>-based, so you cannot answer “what happened last Tuesday”. If that matters, switch to <code>winston-daily-rotate-file</code> with <code>maxFiles: "14d"</code>.</p>
+
+<p>On Render, Railway, and Fly, <strong>the filesystem is ephemeral</strong>, so logs vanish on every deploy and restart. <strong>Files are the wrong destination there.</strong> Log JSON to stdout and let the platform collect it; add a hosted sink when you need retention. The JSON <code>logFormat</code> is already correct for this — you would simply not register the file transports in that environment.</p>
+
+<p>Before shipping logs anywhere external, the redaction above must be in place. <strong>A third-party log service is a much wider audience than a local file.</strong></p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Closes</strong> <a href="../vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a>. That document also requires purging the existing <span class="src">logs/*.log</span> files — code changes do not clean them.</li>
+<li><a href="../vulnerabilities/15.smtp-tls-verification-disabled-and-debug-logging.html">V15</a> is the <em>other</em> credential-in-logs leak (Nodemailer <code>debug: true</code>). Both must be fixed for “no credentials in logs” to hold.</li>
+<li><strong>Depends on</strong> <a href="03.security-middleware-baseline.html">S03</a> for <code>app.set("trust proxy", 1)</code>. Without it the <code>ip</code> field is the proxy's address and should stay commented out.</li>
+<li><a href="16.consistent-response-envelope.html">S16</a>. <code>requestId</code> in the error response is part of that envelope. Define it once.</li>
+<li><a href="08.service-layer-extraction.html">S08</a>. Services should not log; they throw. The error middleware logs once, at the boundary. <strong>That is what removes the double-logging in <code>contact.controller.ts</code>.</strong></li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="10.direct-to-cloudinary-uploads.html"><span class="d">Previous</span><span class="t">S10 · Direct-to-Cloudinary uploads</span></a>
+<a class="nx" href="12.atomic-cascade-deletes.html"><span class="d">Next</span><span class="t">S12 · Transactional cascade deletes</span></a>
+</nav>
+</div></body></html>

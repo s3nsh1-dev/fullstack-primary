@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing CSRF Protection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>03</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 03 of 20</span><i></i><span>Cross-Site Request Forgery</span></p>
+<h1>No CSRF protection, with cookies configured to be sent cross-site</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 8 out of 10, critical" style="color:var(--k9)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">8</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k9)">Critical</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both — server sets the policy, client must send the token</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Cross-Site Request Forgery</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">server/src/constants.ts:7-12</span> · <span class="src">server/src/app.ts:34-51</span></dd></div>
+<div class="r"><dt>Budget</dt><dd>The hardest thing in this folder to <em>understand</em> and not hard to <em>implement</em>. Budget the time for the understanding, not the code.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p>Authentication is cookie-based, and in production the cookies are explicitly configured to be sent on cross-site requests:</p>
+
+<div class="cw"><span class="lg">ts · server/src/constants.ts</span><pre><code><i class="k">export const</i> httpOptions: CookieOptions = {
+  httpOnly: <i class="k">true</i>,
+  secure: env.NODE_ENV === <i class="s">"production"</i>,
+  sameSite: env.NODE_ENV === <i class="s">"production"</i> ? <i class="bad">"none"</i> : <i class="s">"lax"</i>,
+  path: <i class="s">"/"</i>,
+};</code></pre></div>
+
+<p><code>sameSite: "none"</code> is <em>necessary</em> here, since your client and API are on different origins and <code>Lax</code> would break the app. But it is also the setting that makes CSRF possible, and nothing anywhere in the codebase compensates for it. There is no CSRF token, no origin check on state-changing routes, no custom-header requirement.</p>
+
+<h2>Why CORS does not protect you</h2>
+
+<p>This is the part that is easy to get wrong, so it is worth being precise.</p>
+
+<p>The CORS config in <span class="src">app.ts</span> restricts which origins may <strong>read a response</strong>. It does not restrict which origins may <strong>send a request</strong>. For “simple requests” the browser dispatches the request, attaches the cookies, the server executes it, and only then does the browser refuse to hand the response body back to the attacker's JavaScript. <strong>The side effect has already happened.</strong></p>
+
+<figure><svg viewBox="0 0 900 400" role="img" aria-label="Sequence diagram: the victim loads an attacker page which auto-submits a form to the API, the browser attaches the auth cookie, the API writes the tweet and returns 200, and only then does CORS block the attacker from reading the response">
+<defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+<marker id="s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">The order of events is what makes this counter-intuitive</text>
+
+<rect x="40" y="26" width="160" height="32" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.2"/>
+<text x="120" y="47" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Victim browser</text>
+<rect x="350" y="26" width="200" height="32" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="450" y="47" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">attacker.example</text>
+<rect x="690" y="26" width="180" height="32" rx="3" fill="var(--surface2)" stroke="currentColor" stroke-width="1.2"/>
+<text x="780" y="47" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">Your API</text>
+
+<line x1="120" y1="58" x2="120" y2="350" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="450" y1="58" x2="450" y2="350" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="780" y1="58" x2="780" y2="350" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+<text x="450" y="78" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-style:italic" fill="var(--faint)">victim is logged in · accessToken cookie is set</text>
+
+<text x="285" y="96" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">loads the attacker page</text>
+<line x1="120" y1="102" x2="446" y2="102" stroke="currentColor" stroke-width="1.3" marker-end="url(#s1)"/>
+
+<text x="285" y="130" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--k9)">auto-submitting urlencoded form — no JavaScript needed</text>
+<line x1="450" y1="136" x2="124" y2="136" stroke="var(--k9)" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#s2)"/>
+
+<text x="450" y="168" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--k9)">POST /api/v1/tweets</text>
+<text x="450" y="184" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">SameSite=None, so the browser attaches accessToken automatically</text>
+<line x1="120" y1="194" x2="776" y2="194" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#s2)"/>
+
+<rect x="688" y="208" width="204" height="48" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="790" y="228" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">verifyJWT passes</text>
+<text x="790" y="246" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--k9)">owner: req.user._id  ← WRITE</text>
+
+<text x="450" y="284" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">200 — tweet published, permanently</text>
+<line x1="780" y1="290" x2="124" y2="290" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#s1)"/>
+
+<line x1="120" y1="330" x2="440" y2="330" stroke="var(--accent)" stroke-width="1.6"/>
+<line x1="278" y1="322" x2="294" y2="338" stroke="var(--accent)" stroke-width="2.2"/>
+<line x1="294" y1="322" x2="278" y2="338" stroke="var(--accent)" stroke-width="2.2"/>
+<text x="285" y="318" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">CORS blocks the response body — here, at the very end</text>
+
+<text x="0" y="368" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">CORS did its job perfectly. It stopped the attacker reading the reply. It was never designed to stop the request, and the request is the whole attack —</text>
+<text x="0" y="384" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">the attacker never reads the reply and does not need to.</text>
+</svg><figcaption>Trace the arrows in order. The write happens at step four; the CORS block happens at step six. <b>By the time the browser refuses to hand over the response, the tweet is already in your database.</b> If you can explain this diagram out loud you are ahead of a lot of working developers — it is the single most commonly misunderstood thing in browser security.</figcaption></figure>
+
+<div class="deep"><span class="t">Going deeper · which requests skip the preflight, and why that decides everything</span>
+<p>A browser sends one of two things when JavaScript or a form makes a cross-origin request: the request itself, or an <code>OPTIONS</code> preflight asking permission first. Which one you get is not a security decision — it is a backwards-compatibility decision made in about 2005.</p>
+<p>The rule: a request is <strong>simple</strong> (no preflight) when the method is <code>GET</code>, <code>HEAD</code>, or <code>POST</code> <em>and</em> the <code>Content-Type</code> is one of exactly three values — <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code>, or <code>text/plain</code>. Those three are the content types a plain HTML <code>&lt;form&gt;</code> could already produce before CORS existed. The web could not break them retroactively, so they were grandfathered in.</p>
+<p>Everything else — <code>PATCH</code>, <code>DELETE</code>, <code>PUT</code>, <code>application/json</code>, or any custom header — is preflighted. The browser asks first, your origin allowlist says no, and the real request is never sent.</p>
+<p>This is why your <code>PATCH /users/update-account</code> is safe today and your <code>POST /tweets</code> is not, despite neither having any CSRF protection. <strong>The protection is a side effect of the content type, not of anything you wrote.</strong></p>
+<p>And it is why a custom header is such a useful CSRF defence: requiring <code>x-csrf-token</code> forces a preflight on every mutating request, which drags the whole thing back under the origin allowlist you already have. The token check and the preflight are two independent locks, and the header gets you both.</p></div>
+
+<p>A request is “simple” (no preflight) when it is <code>GET</code>, <code>HEAD</code>, or <code>POST</code> with a <code>Content-Type</code> of <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code>, or <code>text/plain</code>. Your server accepts two of those three:</p>
+
+<div class="cw"><span class="lg">ts · app.ts:48</span><pre><code>app.use(express.urlencoded({ extended: <i class="k">true</i>, limit: <i class="s">"16kb"</i> }));</code></pre></div>
+
+<p>plus <code>multipart/form-data</code> via multer on the upload routes. So an attacker page needs no JavaScript at all. A plain auto-submitting HTML form is enough.</p>
+
+<figure><svg viewBox="0 0 900 260" role="img" aria-label="Simple requests execute and are blocked only at the response, while preflighted requests are stopped by the origin allowlist before the server is ever reached">
+<defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Same API, same missing CSRF check, opposite outcome</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">SIMPLE · no preflight</text>
+<rect x="0" y="52" width="200" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="100" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">POST + urlencoded</text>
+<text x="100" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">POST + multipart</text>
+<line x1="202" y1="75" x2="244" y2="75" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#r1)"/>
+<rect x="250" y="52" width="180" height="46" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="340" y="79" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">cookies attached</text>
+<line x1="432" y1="75" x2="474" y2="75" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#r1)"/>
+<rect x="480" y="52" width="180" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="570" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">SERVER WRITES</text>
+<text x="570" y="89" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">the damage is done</text>
+<line x1="662" y1="75" x2="704" y2="75" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#r1)"/>
+<rect x="710" y="52" width="190" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="805" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--accent)">CORS blocks response</text>
+<text x="805" y="89" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--faint)">too late to matter</text>
+
+<text x="0" y="150" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">PREFLIGHTED · OPTIONS goes first</text>
+<rect x="0" y="160" width="200" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="100" y="180" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">PATCH · DELETE · PUT</text>
+<text x="100" y="196" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">or application/json</text>
+<line x1="202" y1="183" x2="244" y2="183" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#r2)"/>
+<rect x="250" y="160" width="180" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="340" y="187" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">OPTIONS asks first</text>
+<line x1="432" y1="183" x2="474" y2="183" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#r2)"/>
+<rect x="480" y="160" width="180" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="570" y="180" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">ORIGIN REJECTED</text>
+<text x="570" y="197" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">allowlist says no</text>
+<line x1="662" y1="183" x2="700" y2="183" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="710" y="160" width="190" height="46" rx="3" fill="none" stroke="var(--rule)" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="805" y="187" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">never reached</text>
+
+<text x="0" y="240" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Your <tspan font-family="var(--mono)" font-size="10px">PATCH</tspan> and <tspan font-family="var(--mono)" font-size="10px">DELETE</tspan> routes are protected today by the bottom row. <tspan font-weight="600" fill="var(--ink)">That is luck, not design</tspan> — it holds only until someone changes a route</text>
+<text x="0" y="256" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">from PATCH to POST. <tspan font-family="var(--mono)" font-size="10px">user.routes.ts:57</tspan> is already a POST with a comment saying it should become DELETE later.</text>
+</svg><figcaption>Nothing in your code distinguishes these two rows — the same routers, the same middleware, the same absent CSRF check. The difference is decided entirely by a content-type rule from 2005. <b>A defence you did not choose is a defence you can lose in a routine refactor.</b></figcaption></figure>
+
+<h2>Exploit</h2>
+
+<p>Any <code>POST</code> route reachable with <code>verifyJWT</code> is exposed. Concretely, from <span class="src">server/src/routes/</span>:</p>
+
+<div class="tw"><table><thead><tr><th>Route</th><th>Effect when forged</th></tr></thead><tbody>
+<tr><td><code>POST /api/v1/tweets</code></td><td>Post arbitrary content as the victim</td></tr>
+<tr><td><code>POST /api/v1/comments/v/:videoId</code></td><td>Comment as the victim on any video</td></tr>
+<tr><td><code>POST /api/v1/likes/toggle/v/:videoId</code></td><td>Like/unlike as the victim</td></tr>
+<tr><td><code>POST /api/v1/subscriptions/c/:channelId</code></td><td>Subscribe the victim to a channel</td></tr>
+<tr><td><code>POST /api/v1/users/logout</code></td><td>Force-log-out the victim (nuisance / denial)</td></tr>
+<tr><td><code>POST /api/v1/videos</code></td><td>Upload a video to the victim's channel (multipart is simple)</td></tr>
+</tbody></table></div>
+
+<p>A working proof of concept for the tweet case, where the victim only has to load the page while logged in:</p>
+
+<div class="cw"><span class="lg">html · attacker.example/page.html</span><pre><code><i class="c">&lt;!-- the victim only has to load this page --&gt;</i>
+<i class="k">&lt;form</i> id=<i class="s">"f"</i> action=<i class="s">"https://your-api.example/api/v1/tweets"</i> method=<i class="s">"POST"</i>
+      enctype=<i class="s">"application/x-www-form-urlencoded"</i><i class="k">&gt;</i>
+  <i class="k">&lt;input</i> type=<i class="s">"hidden"</i> name=<i class="s">"content"</i> value=<i class="s">"follow @attacker for free crypto"</i><i class="k">&gt;</i>
+<i class="k">&lt;/form&gt;</i>
+<i class="k">&lt;script&gt;</i>document.getElementById(<i class="s">'f'</i>).submit();<i class="k">&lt;/script&gt;</i></code></pre></div>
+
+<p>The browser attaches <code>accessToken</code> because <code>SameSite=None</code>. Express parses the urlencoded body into <code>req.body.content</code>. <code>createTweet</code> (<span class="src">createTweet.ts:9-17</span>) reads <code>req.body.content</code> and writes it with <code>owner: req.user._id</code>. The tweet is published. The attacker never sees the response and does not need to.</p>
+
+<p><code>PATCH</code> and <code>DELETE</code> routes (update-account, deactivate, delete video, update playlist) <em>are</em> preflighted and therefore protected by CORS today. That is luck, not design. It depends on nobody ever changing a route from <code>PATCH</code> to <code>POST</code>. Note that <code>userRouter.route("/delete-user").post(...)</code> at <span class="src">user.routes.ts:57</span> is exactly such a route, with a comment saying it should become <code>DELETE</code> later.</p>
+
+<h2>Why this is 8 and not 10</h2>
+
+<p>Rank reflects that the highest-value actions are currently not reachable this way:</p>
+
+<ul>
+<li><code>POST /users/change-password</code> requires <code>currentPassword</code>, which the attacker does not have.</li>
+<li><code>POST /users/delete-user</code> is a no-op (see <a href="06.account-deletion-is-a-noop.html">V06</a>) so forging it does nothing, today.</li>
+<li>Account takeover via email change goes through <code>PATCH /users/update-account</code>, which is preflighted.</li>
+</ul>
+
+<p>So the realistic impact is forged content, forged social graph edges, forced logout, and unwanted uploads under the victim's identity — reputational and integrity damage rather than takeover. <strong>Both of the mitigating factors above are accidents that a routine refactor would remove.</strong></p>
+
+<h2>The fix</h2>
+
+<p>Use the <strong>double-submit cookie</strong> pattern. It is stateless, it works across origins, and it does not require server-side session storage, which fits your JWT-cookie design.</p>
+
+<figure><svg viewBox="0 0 900 300" role="img" aria-label="The double-submit pattern works because the attacker's page can cause the CSRF cookie to be sent but same-origin policy prevents it from reading the value to echo in the header">
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+<marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Why double-submit works — sending a cookie and reading one are different powers</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">YOUR CLIENT · same origin family, allowlisted</text>
+<rect x="0" y="52" width="230" height="60" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="115" y="74" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">reads csrfToken cookie</text>
+<text x="115" y="92" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--accent)">httpOnly: false — on purpose</text>
+<line x1="232" y1="82" x2="284" y2="82" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d1)"/>
+<rect x="290" y="52" width="250" height="60" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="415" y="74" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">x-csrf-token: &lt;value&gt;</text>
+<text x="415" y="92" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">custom header → forces a preflight</text>
+<line x1="542" y1="82" x2="594" y2="82" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d1)"/>
+<rect x="600" y="52" width="300" height="60" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="750" y="76" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">timingSafeEqual(cookie, header)</text>
+<text x="750" y="96" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">✓ match — request proceeds</text>
+
+<text x="0" y="162" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">ATTACKER PAGE · different origin</text>
+<rect x="0" y="172" width="230" height="60" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="115" y="194" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">can make the browser SEND it</text>
+<text x="115" y="212" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">cannot READ the value</text>
+<line x1="232" y1="202" x2="284" y2="202" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#d2)"/>
+<rect x="290" y="172" width="250" height="60" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="415" y="194" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--k9)">x-csrf-token: (absent)</text>
+<text x="415" y="212" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">same-origin policy blocks the read</text>
+<line x1="542" y1="202" x2="594" y2="202" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#d2)"/>
+<rect x="600" y="172" width="300" height="60" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="750" y="196" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">403 CSRF TOKEN MISSING</text>
+<text x="750" y="216" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">and the preflight already failed anyway</text>
+
+<text x="0" y="264" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The whole pattern rests on one asymmetry: an attacker's page can cause the browser to <tspan font-style="italic">send</tspan> a cookie it cannot <tspan font-style="italic">read</tspan>. That gap is where the</text>
+<text x="0" y="280" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">token lives. Setting a custom header is the second lock — it forces a preflight, which your origin allowlist rejects before the request is sent.</text>
+<text x="0" y="296" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Note the CSRF cookie is deliberately NOT httpOnly. That is correct here: it is not a credential, it is a proof of same-origin read access.</text>
+</svg><figcaption>The counter-intuitive detail worth remembering: <b>this cookie must be readable by JavaScript.</b> Making it <code>httpOnly</code> — the reflex — breaks the pattern entirely, because your own client could no longer echo it either. The token's value is not secret; its <em>readability</em> is the security property.</figcaption></figure>
+
+<h3>Server</h3>
+
+<div class="cw"><span class="lg">ts · server/src/middleware/csrf.middleware.ts</span><pre><code><i class="k">import</i> crypto <i class="k">from</i> <i class="s">"crypto"</i>;
+<i class="k">import type</i> { Request, Response, NextFunction } <i class="k">from</i> <i class="s">"express"</i>;
+<i class="k">import</i> ApiError <i class="k">from</i> <i class="s">"../utils/ApiError"</i>;
+<i class="k">import</i> { env } <i class="k">from</i> <i class="s">"../config/env"</i>;
+
+<i class="k">const</i> CSRF_COOKIE = <i class="s">"csrfToken"</i>;
+<i class="k">const</i> CSRF_HEADER = <i class="s">"x-csrf-token"</i>;
+<i class="k">const</i> SAFE_METHODS = <i class="k">new</i> Set([<i class="s">"GET"</i>, <i class="s">"HEAD"</i>, <i class="s">"OPTIONS"</i>]);
+
+<i class="c">/** Issue a CSRF token cookie. Readable by JS on purpose — httpOnly must be false. */</i>
+<i class="k">export const</i> issueCsrfToken = (res: Response): string =&gt; {
+  <i class="k">const</i> token = crypto.randomBytes(<i class="n">32</i>).toString(<i class="s">"hex"</i>);
+  res.cookie(CSRF_COOKIE, token, {
+    httpOnly: <i class="ok">false</i>,             <i class="c">// the client must read this to echo it back</i>
+    secure: env.NODE_ENV === <i class="s">"production"</i>,
+    sameSite: env.NODE_ENV === <i class="s">"production"</i> ? <i class="s">"none"</i> : <i class="s">"lax"</i>,
+    path: <i class="s">"/"</i>,
+  });
+  <i class="k">return</i> token;
+};
+
+<i class="k">export const</i> verifyCsrf = (req: Request, _res: Response, next: NextFunction) =&gt; {
+  <i class="k">if</i> (SAFE_METHODS.has(req.method)) <i class="k">return</i> next();
+
+  <i class="k">const</i> cookieToken = req.cookies?.[CSRF_COOKIE];
+  <i class="k">const</i> headerToken = req.get(CSRF_HEADER);
+
+  <i class="k">if</i> (!cookieToken || !headerToken) {
+    <i class="k">throw new</i> ApiError(<i class="n">403</i>, <i class="s">"CSRF TOKEN MISSING"</i>);
+  }
+
+  <i class="k">const</i> a = Buffer.from(cookieToken);
+  <i class="k">const</i> b = Buffer.from(headerToken);
+  <i class="k">if</i> (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    <i class="k">throw new</i> ApiError(<i class="n">403</i>, <i class="s">"CSRF TOKEN INVALID"</i>);
+  }
+  next();
+};</code></pre></div>
+
+<p>Wire it in <span class="src">app.ts</span> after <code>cookieParser()</code> and before the routers:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code>app.use(cookieParser());
+app.use(<i class="ok">verifyCsrf</i>);</code></pre></div>
+
+<p>Call <code>issueCsrfToken(res)</code> alongside the auth cookies in <code>loginUser</code>, <code>refreshAccessToken</code>, and the new <code>GET /users/me</code> bootstrap endpoint.</p>
+
+<p>The security property: an attacker's page can cause the browser to <em>send</em> the <code>csrfToken</code> cookie, but same-origin policy prevents it from <em>reading</em> that cookie's value, so it cannot populate the <code>x-csrf-token</code> header. And setting a custom header forces a CORS preflight, which your origin allowlist rejects.</p>
+
+<h3>Client</h3>
+
+<p>This is why the fix is “both sides”. Every mutating call must echo the token. Doing this in 20+ hand-written <code>fetch</code>/<code>axios</code> blocks is how you end up with three routes that forgot. Add it once in the shared client instead — see <a href="../suggestions/06.single-http-client-with-interceptors.html">S06</a>:</p>
+
+<div class="cw"><span class="lg">ts · client/src/lib/apiClient.ts</span><pre><code><i class="k">const</i> readCookie = (name: string): string | <i class="k">undefined</i> =&gt;
+  document.cookie.split(<i class="s">"; "</i>).find((c) =&gt; c.startsWith(<i class="s">`${name}=`</i>))?.split(<i class="s">"="</i>)[<i class="n">1</i>];
+
+apiClient.interceptors.request.use((config) =&gt; {
+  <i class="k">const</i> method = (config.method ?? <i class="s">"get"</i>).toUpperCase();
+  <i class="k">if</i> (![<i class="s">"GET"</i>, <i class="s">"HEAD"</i>, <i class="s">"OPTIONS"</i>].includes(method)) {
+    <i class="k">const</i> token = readCookie(<i class="s">"csrfToken"</i>);
+    <i class="k">if</i> (token) config.headers[<i class="s">"x-csrf-token"</i>] = token;
+  }
+  <i class="k">return</i> config;
+});</code></pre></div>
+
+<p>You also need <code>x-csrf-token</code> added to the CORS <code>allowedHeaders</code> list in <span class="src">app.ts:45</span>, which currently only permits <code>Content-Type</code> and <code>Authorization</code>. <strong>Forget this and every write breaks.</strong></p>
+
+<h3>A cheaper interim mitigation</h3>
+
+<p>If you want something in place today, add an Origin check. It is weaker — it trusts a header the browser controls, and it has an awkward blind spot for requests with no <code>Origin</code> — but it is ten lines:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code>app.use((req, _res, next) =&gt; {
+  <i class="k">if</i> (SAFE_METHODS.has(req.method)) <i class="k">return</i> next();
+  <i class="k">const</i> origin = req.get(<i class="s">"origin"</i>);
+  <i class="k">if</i> (!origin || !allowedOrigins.includes(origin)) {
+    <i class="k">throw new</i> ApiError(<i class="n">403</i>, <i class="s">"CROSS-ORIGIN REQUEST REJECTED"</i>);
+  }
+  next();
+});</code></pre></div>
+
+<p>Note this rejects requests with no <code>Origin</code> header, which is the <em>opposite</em> of what <span class="src">app.ts:40</span> does today — see <a href="18.cors-allows-requests-with-no-origin.html">V18</a>. Pick one behaviour and apply it consistently.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li>Requires <a href="../suggestions/06.single-http-client-with-interceptors.html">S06, one HTTP client with interceptors</a> on the client. Applying the CSRF header by hand across the existing 20 axios calls and 20 fetch calls is the failure mode this fix must avoid.</li>
+<li><a href="18.cors-allows-requests-with-no-origin.html">V18</a> must be resolved <em>before</em> or <em>with</em> this, because the two documents both decide what happens to an <code>Origin</code>-less request. The agreed resolution: reject <code>Origin</code>-less <strong>mutating</strong> requests, allow <code>Origin</code>-less <strong>safe</strong> requests.</li>
+<li>Does <strong>not</strong> conflict with <a href="16.tokens-returned-in-response-body.html">V16</a>. That document removes tokens from the JSON body and keeps them cookie-only, which <em>increases</em> reliance on cookies and therefore makes this CSRF fix more important, not less.</li>
+<li><a href="../suggestions/03.security-middleware-baseline.html">S03</a> lists this middleware in the recommended <span class="src">app.ts</span> ordering.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="02.plaintext-passwords-written-to-logs.html"><span class="d">Previous</span><span class="t">V02 · Plaintext passwords written to application logs</span></a>
+<a class="nx" href="04.unauthenticated-file-upload-to-public-directory.html"><span class="d">Next</span><span class="t">V04 · Unauthenticated file upload into a served directory</span></a>
+</nav>
+</div></body></html>

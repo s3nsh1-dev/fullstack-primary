@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Middleware Baseline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>03</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 03 of 22</span><i></i><span>Middleware order</span></p>
+<h1>Establish a security middleware baseline — and get the order right</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 9 out of 10, foundational" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">9</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="102" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">Foundational</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: small.</strong> One file, three new dependencies</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">server/src/app.ts</span> · new <span class="src">rateLimit.middleware.ts</span> · new <span class="src">config/cors.ts</span></dd></div>
+<div class="r"><dt>The lesson</dt><dd><strong>Middleware order is a correctness property, not a style choice.</strong> The implementations live in other documents; this one fixes the order, which none of them can specify individually.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<div class="cw"><span class="lg">ts · server/src/app.ts — six middlewares</span><pre><code>app.use(cors({ ... }));
+app.use(express.urlencoded({ extended: <i class="k">true</i>, limit: <i class="s">"16kb"</i> }));
+app.use(express.json({ limit: <i class="s">"16kb"</i> }));
+app.use(<i class="bad">express.static("public")</i>);
+app.use(cookieParser());
+app.use(requestLogger);</code></pre></div>
+
+<p>What is present is reasonable. <strong>The 16 kb body limits are a good default that many projects forget.</strong> What is missing:</p>
+
+<div class="tw"><table><thead><tr><th>Missing</th><th>Consequence</th><th>Doc</th></tr></thead><tbody>
+<tr><td><code>helmet</code></td><td>No security headers at all: no HSTS, no <code>X-Content-Type-Options</code>, and <code>X-Powered-By: Express</code> advertises the stack</td><td>—</td></tr>
+<tr><td><code>express-rate-limit</code></td><td>Unlimited login attempts, contact-form email bombing, registration flooding</td><td><a href="../vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a></td></tr>
+<tr><td><code>app.set("trust proxy")</code></td><td><code>req.ip</code> is the proxy's address, so rate limiting and view dedup key on the wrong value</td><td><a href="../vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a></td></tr>
+<tr><td>CSRF middleware</td><td><code>SameSite=None</code> cookies with no token → forged writes</td><td><a href="../vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a></td></tr>
+<tr><td><code>compression</code></td><td>Every JSON response sent uncompressed</td><td>—</td></tr>
+<tr><td>Upload cleanup</td><td>Failed requests orphan files on disk</td><td><a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td></tr>
+</tbody></table></div>
+
+<p>And one item that should be <strong>removed</strong>: <code>express.static("public")</code> serves the multer staging directory publicly (<a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>).</p>
+
+<h2>Proposed picture</h2>
+
+<figure><svg viewBox="0 0 900 560" role="img" aria-label="The ten-step middleware chain in order, with the reason each step must come where it does, and a cost gradient showing that cheap rejections happen first">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">The chain, in order — and why each position is what it is</text>
+
+<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--k9)"/>
+</linearGradient></defs>
+<rect x="0" y="36" width="8" height="464" rx="4" fill="url(#cg)"/>
+<text x="18" y="52" style="font-family:var(--ui);font-size:8.5px;font-weight:600;letter-spacing:.1em" fill="var(--accent)">CHEAP TO REJECT</text>
+<text x="18" y="496" style="font-family:var(--ui);font-size:8.5px;font-weight:600;letter-spacing:.1em" fill="var(--k9)">EXPENSIVE TO REJECT</text>
+
+<rect x="150" y="36" width="750" height="40" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<circle cx="172" cy="56" r="11" fill="var(--accent)"/><text x="172" y="60" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">1</text>
+<text x="192" y="53" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--ink)">app.set("trust proxy", 1)</text>
+<text x="192" y="68" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">must be first — everything downstream that reads req.ip, req.protocol or req.secure depends on it</text>
+
+<rect x="150" y="82" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="102" r="11" fill="var(--accent)"/><text x="172" y="106" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">2</text>
+<text x="192" y="99" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">app.disable("x-powered-by")</text>
+<text x="192" y="114" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">stop advertising the framework and its version</text>
+
+<rect x="150" y="128" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="148" r="11" fill="var(--accent)"/><text x="172" y="152" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">3</text>
+<text x="192" y="145" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">helmet(…)</text>
+<text x="192" y="160" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">security headers — set before anything can respond, including error paths</text>
+
+<rect x="150" y="174" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="194" r="11" fill="var(--accent)"/><text x="172" y="198" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">4</text>
+<text x="192" y="191" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">cors(corsOptions)</text>
+<text x="192" y="206" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">before the limiter so preflights are cheap, and before CSRF so OPTIONS is never rejected for a missing token</text>
+
+<rect x="150" y="220" width="750" height="40" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="172" cy="240" r="11" fill="var(--accent)"/><text x="172" y="244" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">5</text>
+<text x="192" y="237" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--ink)">globalLimiter</text>
+<text x="192" y="252" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--accent)">BEFORE body parsing — a flood is rejected before payloads are read into memory</text>
+
+<rect x="150" y="266" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="286" r="11" fill="var(--accent)"/><text x="172" y="290" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">6</text>
+<text x="192" y="283" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">compression()</text>
+<text x="192" y="298" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">wraps the response stream, so it must be registered before anything writes one</text>
+
+<rect x="150" y="312" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="332" r="11" fill="var(--accent)"/><text x="172" y="336" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">7</text>
+<text x="192" y="329" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">express.json · urlencoded · cookieParser</text>
+<text x="192" y="344" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">allocates memory proportional to the request — everything above rejects for free</text>
+
+<rect x="150" y="358" width="750" height="40" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="172" cy="378" r="11" fill="var(--accent)"/><text x="172" y="382" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">8</text>
+<text x="192" y="375" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--ink)">verifyCsrf</text>
+<text x="192" y="390" style="font-family:var(--ui);font-size:9.5px;font-weight:600" fill="var(--accent)">AFTER cookieParser — it reads a cookie — and before any route</text>
+
+<rect x="150" y="404" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="424" r="11" fill="var(--accent)"/><text x="172" y="428" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">9</text>
+<text x="192" y="421" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">cleanupUploads</text>
+<text x="192" y="436" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">registers a res.on("finish") hook — must be in place before multer writes anything</text>
+
+<rect x="150" y="450" width="750" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<circle cx="172" cy="470" r="11" fill="var(--accent)"/><text x="172" y="474" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">10</text>
+<text x="192" y="467" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">requestLogger</text>
+<text x="192" y="482" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">after parsing so route info is available — and deliberately without request bodies</text>
+
+<text x="150" y="522" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The gradient on the left is the whole principle. Work is irreversible once done — bytes written, memory allocated, a connection taken from the pool —</text>
+<text x="150" y="538" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">and a later <tspan font-family="var(--mono)" font-size="10px">throw</tspan> does not undo it. <tspan font-weight="600" fill="var(--ink)">Ordering the chain is deciding how much an attacker can make you spend before you may say no.</tspan></text>
+</svg><figcaption>Three of these positions are load-bearing and the rest are conventional. <b>5 before 7</b> means a flood costs you an IP lookup rather than an allocation. <b>8 after 7</b> is a hard dependency — <code>verifyCsrf</code> reads <code>req.cookies</code>, which does not exist until <code>cookieParser</code> has run. <b>4 before 8</b> keeps preflights answerable. Get any of them wrong and nothing throws; you just quietly lose the protection.</figcaption></figure>
+
+<div class="cw"><span class="lg">bash</span><pre><code>cd server &amp;&amp; npm install helmet compression express-rate-limit
+npm install -D @types/compression</code></pre></div>
+
+<div class="cw"><span class="lg">ts · server/src/app.ts</span><pre><code><i class="k">const</i> app = express();
+
+<i class="c">// 1. Proxy awareness — must be first.</i>
+app.set(<i class="s">"trust proxy"</i>, <i class="n">1</i>);
+
+<i class="c">// 2. Remove the framework fingerprint.</i>
+app.disable(<i class="s">"x-powered-by"</i>);
+
+<i class="c">// 3. Security headers.</i>
+app.use(
+  helmet({
+    <i class="c">// This is a JSON API: it never serves HTML, so a restrictive CSP costs</i>
+    <i class="c">// nothing and blocks anything unexpected from executing.</i>
+    contentSecurityPolicy: {
+      directives: { defaultSrc: [<i class="s">"'none'"</i>], frameAncestors: [<i class="s">"'none'"</i>] },
+    },
+    <i class="c">// CORP defaults to same-origin, which would block the frontend from</i>
+    <i class="c">// reading responses. The CORS config is the control here.</i>
+    <i class="ok">crossOriginResourcePolicy: { policy: "cross-origin" },</i>
+    hsts: env.NODE_ENV === <i class="s">"production"</i>
+      ? { maxAge: <i class="n">31_536_000</i>, includeSubDomains: <i class="k">true</i>, preload: <i class="k">true</i> }
+      : <i class="k">false</i>,
+  })
+);
+
+app.use(cors(corsOptions));            <i class="c">// 4</i>
+app.use(globalLimiter);                <i class="c">// 5</i>
+app.use(compression());                <i class="c">// 6</i>
+app.use(express.json({ limit: <i class="s">"16kb"</i> }));               <i class="c">// 7</i>
+app.use(express.urlencoded({ extended: <i class="k">true</i>, limit: <i class="s">"16kb"</i> }));
+app.use(cookieParser());
+app.use(verifyCsrf);                   <i class="c">// 8</i>
+app.use(cleanupUploads);               <i class="c">// 9</i>
+app.use(requestLogger);                <i class="c">// 10</i>
+
+<i class="c">// -- routes ------------------------------------------------------------</i>
+app.use(<i class="s">"/api/v1/users"</i>, userRouter);
+<i class="c">// ... unchanged ...</i>
+
+app.use(notFoundHandler);
+app.use(errorHandler);</code></pre></div>
+
+<p><strong><code>express.static("public")</code> is gone.</strong> Nothing in this application serves static files — the client is a separate Vite build on its own origin. Removing it closes the public-serving half of <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>.</p>
+
+<h2>Notes on the non-obvious choices</h2>
+
+<figure><svg viewBox="0 0 900 240" role="img" aria-label="Helmet's default Cross-Origin-Resource-Policy of same-origin blocks a separated frontend from reading responses, producing an error that looks like CORS but is not fixed by CORS configuration">
+<defs><marker id="hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="hc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">The one line that will break your frontend if you skip it</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">helmet() WITH DEFAULTS</text>
+<rect x="0" y="52" width="250" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="125" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">Cross-Origin-Resource-Policy:</text>
+<text x="125" y="88" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--k9)">same-origin</text>
+<line x1="252" y1="75" x2="288" y2="75" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#hc)"/>
+<rect x="294" y="52" width="270" height="46" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="429" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">your Vite frontend is a different origin</text>
+<text x="429" y="88" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">every response is blocked</text>
+<line x1="566" y1="75" x2="602" y2="75" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#hc)"/>
+<rect x="608" y="52" width="292" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="754" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">an error that looks like CORS</text>
+<text x="754" y="88" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">that no CORS config will fix</text>
+
+<text x="0" y="142" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">SET IT EXPLICITLY</text>
+<rect x="0" y="152" width="250" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="125" y="172" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--ink)">crossOriginResourcePolicy:</text>
+<text x="125" y="188" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">{ policy: "cross-origin" }</text>
+<line x1="252" y1="175" x2="288" y2="175" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#hc2)"/>
+<rect x="294" y="152" width="270" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="429" y="180" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--ink)">CORP steps aside</text>
+<line x1="566" y1="175" x2="602" y2="175" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#hc2)"/>
+<rect x="608" y="152" width="292" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="754" y="172" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">CORS is the control, as intended</text>
+<text x="754" y="188" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">and every other helmet header still applies</text>
+
+<text x="0" y="228" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">This is the single most common way a helmet upgrade breaks a separated frontend, and the symptom points you at the wrong file for an afternoon.</text>
+</svg><figcaption>Two headers, similar names, different jobs. <b>CORS decides who may read a response; CORP decides whether the response may be embedded or read cross-origin at all</b> — and CORP wins. Helmet's default is right for an app that serves its own HTML and wrong for a JSON API with a separate client.</figcaption></figure>
+
+<p><strong><code>trust proxy: 1</code>, not <code>true</code>.</strong> <code>true</code> trusts the entire <code>X-Forwarded-For</code> chain, which the client controls. An attacker prepends a fake IP per request and defeats rate limiting entirely. <code>1</code> means “trust exactly one proxy hop”, correct for Render, Railway, Fly, and a single nginx. Behind Cloudflare <em>and</em> a platform proxy, use <code>2</code>.</p>
+
+<p><strong>CSP on a JSON API.</strong> <code>default-src 'none'</code> looks aggressive but is exactly right for an API that only returns JSON. If anything ever causes HTML to be served from this origin — an error page, or a reintroduced static handler — the CSP prevents it from executing script. <strong>This is the layer that would have contained the stored-XSS path in <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>.</strong></p>
+
+<p><strong>Rate limiter before body parsing.</strong> A 16 kb body is small, but reading it still costs an allocation per request. Rejecting at the limiter first is strictly cheaper under a flood.</p>
+
+<p><strong>CORS before CSRF.</strong> A preflight <code>OPTIONS</code> request carries no CSRF token. <code>verifyCsrf</code> skips safe methods including <code>OPTIONS</code>, so this is belt-and-braces — but the ordering makes the intent explicit and prevents a future change to the safe-methods list from breaking every preflight.</p>
+
+<h2>What about <code>express-mongo-sanitize</code>?</h2>
+
+<p>Deliberately omitted. Two reasons:</p>
+
+<ol>
+<li><strong>It does not work on Express 5 as-is.</strong> It mutates <code>req.query</code>, which in Express 5 is a getter with no setter, so it throws. There are forks that write to a separate property; check maintenance status before adopting one.</li>
+<li><strong>It is the wrong layer.</strong> It strips <code>$</code>-prefixed keys globally, which blunts operator injection but does nothing for the regex, sort-field, or type-confusion cases in <a href="../vulnerabilities/12.nosql-operator-injection.html">V12</a>. Schema validation (<a href="02.central-validation-layer.html">S02</a>) fixes all of them and gives you types.</li>
+</ol>
+
+<p>If you want it as a backstop <em>after</em> the validation layer is in place, fine. <strong>Do not adopt it instead of validation.</strong></p>
+
+<h2>Worth adding while you are here</h2>
+
+<h3>Request timeouts</h3>
+
+<p>No route has one. A slow Cloudinary call or a hung Mongo query holds a connection indefinitely.</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">import</i> timeout <i class="k">from</i> <i class="s">"connect-timeout"</i>;
+app.use(timeout(<i class="s">"30s"</i>));
+app.use((req, _res, next) =&gt; (req.timedout ? next() : next()));</code></pre></div>
+
+<p>Upload routes need a longer limit, so apply per-route rather than globally if you keep server-side uploads. (Moot if you adopt <a href="10.direct-to-cloudinary-uploads.html">S10</a>.)</p>
+
+<h3>Graceful shutdown improvements</h3>
+
+<p><span class="src">server/src/index.ts:27-51</span> handles <code>SIGTERM</code>/<code>SIGINT</code> and closes the HTTP server and Mongo connection, <strong>which is genuinely good and more than most projects do.</strong> Two gaps: <code>server.close()</code> waits indefinitely for in-flight requests, and neither <code>uncaughtException</code> nor <code>unhandledRejection</code> is handled.</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">const</i> gracefulShutdown = <i class="k">async</i> (signal: string) =&gt; {
+  logService.info(<i class="s">`${signal} received, shutting down`</i>);
+  <i class="k">const</i> forceExit = setTimeout(() =&gt; {
+    logService.error(<i class="s">"Shutdown timed out, forcing exit"</i>);
+    process.exit(<i class="n">1</i>);
+  }, <i class="n">15_000</i>);
+  forceExit.unref();
+  <i class="c">// ... existing close logic ...</i>
+};
+
+process.on(<i class="s">"unhandledRejection"</i>, (reason) =&gt; {
+  logService.error(<i class="s">"Unhandled rejection"</i>, reason);
+  gracefulShutdown(<i class="s">"unhandledRejection"</i>);
+});
+process.on(<i class="s">"uncaughtException"</i>, (error) =&gt; {
+  logService.error(<i class="s">"Uncaught exception"</i>, error);
+  process.exit(<i class="n">1</i>);        <i class="c">// state is unknown — do not attempt graceful shutdown</i>
+});</code></pre></div>
+
+<p>Also replace <code>let server: any</code> (line 8) with <code>let server: import("http").Server | undefined</code>.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li>Implements the middleware registration for <a href="../vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a> (CSRF), <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a> (removing <code>express.static</code>, cleanup middleware), <a href="../vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a> (rate limiting, <code>trust proxy</code>), and <a href="../vulnerabilities/18.cors-allows-requests-with-no-origin.html">V18</a> (CORS options).</li>
+<li>The middleware <em>implementations</em> live in those documents; this one fixes the <strong>order</strong>, which none of them can specify individually. <strong>If the two disagree on ordering, this document wins.</strong></li>
+<li><a href="01.fail-fast-env-config.html">S01</a> must be applied first, since <code>corsOptions</code> and the limiters read validated <code>env</code>.</li>
+<li><a href="02.central-validation-layer.html">S02</a> adds per-route <code>validate()</code> calls, which sit inside the routers and are unaffected by this ordering.</li>
+<li><a href="11.structured-logging-with-redaction.html">S11</a> replaces <code>requestLogger</code> at position 10.</li>
+<li><a href="22.health-check-should-be-public.html">S22</a>. Note <code>globalLimiter</code> will rate-limit your uptime monitor. Add a <code>skip</code> for the health route.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="02.central-validation-layer.html"><span class="d">Previous</span><span class="t">S02 · Validate every request at the route boundary</span></a>
+<a class="nx" href="04.unify-auth-session-model.html"><span class="d">Next</span><span class="t">S04 · One session model, cookie-only tokens</span></a>
+</nav>
+</div></body></html>

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suggestions Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><span>Suggestions</span></nav>
+
+<header class="mast">
+<p class="eb"><span>22 proposals</span><i></i><span>Working guide</span><i></i><span>None urgent · several you should skip</span></p>
+<h1>Picking the few worth your time, and skipping the rest on purpose.</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Four of the twenty-two suggestions transfer to every future project" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Do these four</text><text class="gn" x="6" y="44">4</text><text class="gd" x="30" y="44">/ 22</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="var(--accent)"/><rect x="18" y="60" width="7" height="24" rx="1" fill="var(--accent)"/>
+<rect x="30" y="60" width="7" height="24" rx="1" fill="var(--accent)"/><rect x="42" y="60" width="7" height="24" rx="1" fill="var(--accent)"/>
+<rect x="54" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="66" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<rect x="78" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">05 · 02 · 06 · 13</text></svg></div>
+<dl>
+<div class="r"><dt>Status</dt><dd><strong>None of these is urgent and several you should deliberately skip.</strong> A vulnerability is a thing that is wrong; a suggestion is a thing that could be better.</dd></div>
+<div class="r"><dt>Test</dt><dd>The honest question is not “is this cleaner”. It is <strong>“will this make the next feature easier to build, or am I just tidying?”</strong></dd></div>
+<div class="r"><dt>Elsewhere</dt><dd><a href="../index.html">Audit index</a> · <a href="../RANKING.html">Priority ranking</a> · <a href="../vulnerabilities/index.html">Vulnerabilities</a> — do that folder first</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>First: these are optional, and that changes everything</h2>
+
+<ul>
+<li>With a vulnerability, the question is <em>when</em>, not <em>whether</em>.</li>
+<li>With a suggestion, the honest question is <strong>“will this make the next feature easier to build, or am I just tidying?”</strong></li>
+</ul>
+
+<p>Refactoring feels productive. It produces visible diffs, it makes the code look more like what you see in good repos, and it is much more pleasant than fixing bugs. It is also the single most reliable way for a solo learner to spend two months and ship nothing.</p>
+
+<p>So: pick a few. Finish them. Then build a feature and see whether it was actually easier. That feedback loop is what tells you if a refactor was worth it, not how clean the diff looked.</p>
+
+<h2>On the difference between clean and correct</h2>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="A patch fixes one instance and the same bug can be written again six months later; a structural change removes the parameter entirely so the bug cannot be expressed">
+<defs><marker id="cc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="cc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+
+<text x="0" y="20" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.12em" fill="var(--faint)">THE CHANGE YOU MAKE</text>
+<text x="330" y="20" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.12em" fill="var(--faint)">SIX MONTHS LATER</text>
+<text x="600" y="20" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.12em" fill="var(--faint)">OUTCOME</text>
+
+<text x="0" y="48" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">CLEANER</text>
+<rect x="0" y="56" width="270" height="56" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="14" y="78" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Patch the controller</text>
+<text x="14" y="96" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">delete the bad line, add the check</text>
+<line x1="272" y1="84" x2="326" y2="84" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#cc1)"/>
+<rect x="330" y="56" width="240" height="56" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="344" y="78" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">A new controller is written</text>
+<text x="344" y="96" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">by you, next year, in a hurry</text>
+<line x1="572" y1="84" x2="626" y2="84" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#cc1)"/>
+<rect x="630" y="56" width="270" height="56" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="644" y="78" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--k9)">the bug is back</text>
+<text x="644" y="96" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">nothing stopped it being written again</text>
+
+<text x="0" y="146" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">CORRECT</text>
+<rect x="0" y="154" width="270" height="56" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="14" y="176" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Delete the parameter</text>
+<text x="14" y="194" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">optionalAuth · unique index · zod schema</text>
+<line x1="272" y1="182" x2="326" y2="182" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#cc2)"/>
+<rect x="330" y="154" width="240" height="56" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="344" y="176" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">A new controller is written</text>
+<text x="344" y="194" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">by you, next year, in a hurry</text>
+<line x1="572" y1="182" x2="626" y2="182" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#cc2)"/>
+<rect x="630" y="154" width="270" height="56" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="644" y="176" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--accent)">the bug cannot be expressed</text>
+<text x="644" y="194" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">there is no parameter left to misuse</text>
+
+<text x="0" y="238" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Both rows cost about the same weekend. Only one of them is still working for you in a year.</text>
+</svg><figcaption>Some documents here make the code <em>cleaner</em> — the response envelope, the pagination contract, the service layer. Real but modest value. Others make it <b>correct in a way it cannot easily un-become</b>: <code>optionalAuth</code> means an endpoint cannot take identity from a query parameter, because there is no longer a parameter to take it from. Unique indexes mean duplicate likes cannot exist, no matter what the application code does. <b>When you are deciding what to spend a weekend on, prefer the ones that remove a category of mistake.</b></figcaption></figure>
+
+<h2>The four that will change how you write code</h2>
+
+<p>If you do nothing else in this folder, do these. They are not the four highest-ranked. They are the four that transfer to every project you build after this one.</p>
+
+<h3><a href="05.optional-auth-middleware.html">05. <code>optionalAuth</code> middleware</a></h3>
+
+<p>Replaces <code>?userId=</code> on nine endpoints with identity derived from the token.</p>
+
+<p><strong>Why it matters beyond this codebase:</strong> it is the structural version of “never trust the client”. You are moving a decision from <em>the caller asserts it</em> to <em>the server derives it</em>. Once you have built that middleware, you will never again write an endpoint that takes the acting user's ID as a parameter. That is a permanent upgrade.</p>
+
+<p>It also closes <a href="../vulnerabilities/07.unauthenticated-write-to-any-users-watch-history.html">vulnerability 07</a> as a side effect, which is the nicest kind of refactor. The structure makes the bug unrepresentable rather than fixed.</p>
+
+<h3><a href="02.central-validation-layer.html">02. Validation layer with zod</a></h3>
+
+<p>One schema per route, replacing seven different hand-rolled checking styles.</p>
+
+<p><strong>Why it matters:</strong> you will use zod (or something like it) in every TypeScript project you build from now on. It is close to industry standard. And the payoff here is concrete. The schema both validates <em>and</em> gives you the TypeScript type, so <code>req.body</code> stops being <code>any</code> and your controllers get 30% shorter.</p>
+
+<p>Start with just the login and register routes. Get those two working end to end. The pattern will be obvious after that and the remaining ~50 routes are mechanical.</p>
+
+<h3><a href="06.single-http-client-with-interceptors.html">06. One HTTP client</a></h3>
+
+<p>Sixty hand-written <code>fetch</code>/<code>axios</code> blocks become one <code>apiClient</code> with interceptors.</p>
+
+<p><strong>Why it matters:</strong> this is the clearest lesson in the folder about <em>where</em> logic belongs. Right now, “send credentials” is a decision made 60 times. Adding a CSRF header means editing 60 files and missing three. After this, it is one line in one place.</p>
+
+<p>The 401-refresh-retry interceptor is genuinely tricky, specifically the deduplication, so five simultaneous 401s trigger one refresh rather than five. Take your time with it. Understanding that piece is worth more than the rest of the file.</p>
+
+<h3><a href="13.add-a-test-suite.html">13. A test suite</a></h3>
+
+<p>Vitest + supertest + in-memory MongoDB.</p>
+
+<p><strong>Why it matters:</strong> you have never written tests for this project, and it shows. Eight confirmed bugs in this audit would have been caught by one-line assertions. More importantly, <strong>you cannot safely do the bigger refactors in this folder without tests.</strong> Restructuring 60 controllers with no way to check you did not break anything is how a refactor turns into a rewrite that never lands.</p>
+
+<p>Write the ~20 authorization and exposure tests from that document <em>before</em> you start any large change. They fail now. When they pass, you are done. That is the whole point.</p>
+
+<h2>What to skip, or defer a long time</h2>
+
+<p>Being honest about this is more useful than listing everything as important.</p>
+
+<p><strong><a href="08.service-layer-extraction.html">08. Service layer</a>.</strong> Correct, and the right shape for a large team. For a solo project it is a lot of work for benefits you feel mostly at scale. Do it <em>only after</em> <a href="02.central-validation-layer.html">02</a> and <a href="13.add-a-test-suite.html">13</a>, and even then do one module (videos) and stop to see whether you like it before converting the rest.</p>
+
+<p><strong><a href="10.direct-to-cloudinary-uploads.html">10. Direct-to-Cloudinary uploads</a>.</strong> Architecturally the right answer, and it deletes a whole vulnerability class. But it introduces a new failure mode (orphaned assets) and a verification step you must get exactly right, or a user can attach someone else's video to their own record. The multer hardening in <a href="../vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">vulnerability 04</a> gets you 80% of the safety for 10% of the work. Do that; revisit this when uploads are actually a bottleneck.</p>
+
+<p><strong><a href="15.deterministic-feed-pagination.html">15. Deterministic feed</a>.</strong> A real bug. The feed randomises its sort direction per request, so scrolling shows duplicates. But cursor pagination is a meaningful chunk of work and your feed currently has demo data. Fix the <em>symptom</em> now by replacing the random sort with a fixed <code>{ createdAt: -1 }</code>, and do the cursor version when you have enough content for it to matter.</p>
+
+<p><strong><a href="16.consistent-response-envelope.html">16. Response envelope</a>.</strong> Correct, but it is a breaking change across every endpoint and every client hook, and the benefit is mostly consistency. Do it <em>while</em> you are touching endpoints for other reasons, not as its own project.</p>
+
+<p><strong><a href="12.atomic-cascade-deletes.html">12. Transactions</a>.</strong> Needs MongoDB running as a replica set. If you are on Atlas you already have one. If you are on a local standalone <code>mongod</code>, the setup is a genuine detour. Worth doing, since transactions are a concept you need, but do not let it block other work.</p>
+
+<h2>Effort and payoff, honestly</h2>
+
+<figure><svg viewBox="0 0 900 285" role="img" aria-label="Scatter of effort against payoff: the middleware baseline, indexes, optionalAuth, lint and config sit in the low-effort high-payoff corner, while the service layer and direct uploads sit far right at 10 to 15 hours for three-star payoff">
+<text x="0" y="12" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Effort against payoff for a solo learner</text>
+
+<rect x="70" y="52" width="175" height="78" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="157" y="44" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.1em" fill="var(--accent)">BEST RETURN</text>
+<rect x="500" y="132" width="360" height="46" rx="3" fill="var(--w5)" stroke="var(--k5)" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="855" y="126" text-anchor="end" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.1em" fill="var(--k5)">DEFER</text>
+
+<line x1="70" y1="200" x2="860" y2="200" stroke="var(--rule)" stroke-width="1"/>
+<line x1="70" y1="55" x2="70" y2="200" stroke="var(--rule)" stroke-width="1"/>
+<line x1="70" y1="150" x2="860" y2="150" stroke="var(--rule2)" stroke-width="1"/>
+<line x1="70" y1="110" x2="860" y2="110" stroke="var(--rule2)" stroke-width="1"/>
+<line x1="70" y1="70" x2="860" y2="70" stroke="var(--rule2)" stroke-width="1"/>
+
+<text x="62" y="194" text-anchor="end" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">★★</text>
+<text x="62" y="154" text-anchor="end" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">★★★</text>
+<text x="62" y="114" text-anchor="end" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">★★★★</text>
+<text x="62" y="74" text-anchor="end" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">★★★★★</text>
+
+<text x="70" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">0</text>
+<text x="165" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">2h</text>
+<text x="260" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">4h</text>
+<text x="355" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">6h</text>
+<text x="450" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">8h</text>
+<text x="545" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">10h</text>
+<text x="783" y="218" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">15h</text>
+<text x="465" y="238" text-anchor="middle" style="font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase" fill="var(--faint)">Effort</text>
+
+<circle cx="165" cy="70" r="6" fill="var(--accent)"/><text x="165" y="60" text-anchor="middle" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--accent)">03</text>
+<circle cx="213" cy="70" r="6" fill="var(--accent)"/><text x="222" y="60" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--accent)">07 · 05</text>
+<circle cx="308" cy="70" r="6" fill="var(--accent)"/><text x="308" y="60" text-anchor="middle" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--accent)">13</text>
+<circle cx="403" cy="70" r="6" fill="var(--accent)"/><text x="412" y="60" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--accent)">02 · 06</text>
+
+<circle cx="94" cy="110" r="5" fill="var(--k7)"/><text x="94" y="101" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">17</text>
+<circle cx="118" cy="110" r="5" fill="var(--k7)"/><text x="127" y="101" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">20 · 01 · 18</text>
+<circle cx="213" cy="110" r="5" fill="var(--k7)"/><text x="213" y="128" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">11 · 14</text>
+<circle cx="308" cy="110" r="5" fill="var(--k7)"/><text x="317" y="114" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">04 · 12</text>
+
+<circle cx="165" cy="150" r="5" fill="var(--k5)"/><text x="165" y="141" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">21 · 19</text>
+<circle cx="260" cy="150" r="5" fill="var(--k5)"/><text x="269" y="141" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">09 · 15</text>
+<circle cx="545" cy="150" r="5" fill="var(--k5)"/><text x="545" y="141" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">10</text>
+<circle cx="783" cy="150" r="5" fill="var(--k5)"/><text x="783" y="141" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">08</text>
+
+<circle cx="86" cy="190" r="5" fill="var(--k3)"/><text x="86" y="181" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">22</text>
+<circle cx="308" cy="190" r="5" fill="var(--k3)"/><text x="308" y="181" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">16</text>
+
+<text x="0" y="266" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The two documents furthest right are the two the folder tells you to defer. That is not an accident — <tspan font-family="var(--mono)" font-size="10px">08</tspan> and <tspan font-family="var(--mono)" font-size="10px">10</tspan> are architecturally correct</text>
+<text x="0" y="282" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">and they cost more than everything in the dashed box combined, for a payoff you feel mostly at a scale you do not have yet.</text>
+</svg><figcaption>Everything in the dashed box is finishable in an evening or two and carries a four- or five-star lesson. <a href="03.security-middleware-baseline.html">03</a> is the standout: two hours, and the lesson — <b>middleware order is a correctness property, not a style choice</b> — is one most working developers never get explained properly.</figcaption></figure>
+
+<div class="tw"><table><thead><tr><th>Doc</th><th>Effort</th><th>Payoff for a solo learner</th></tr></thead><tbody>
+<tr><td><a href="22.health-check-should-be-public.html">22</a> health check</td><td>20 min</td><td>★★☆ quick win, teaches liveness vs readiness</td></tr>
+<tr><td><a href="20.remove-dead-code.html">20</a> lint + dead code</td><td>1 hr</td><td>★★★★ ESLint would have caught the <code>if (0)</code></td></tr>
+<tr><td><a href="01.fail-fast-env-config.html">01</a> fail-fast config</td><td>1 hr</td><td>★★★★ you will copy this file into every project</td></tr>
+<tr><td><a href="17.missing-suspense-boundaries.html">17</a> Suspense</td><td>30 min</td><td>★★★★ you have 18 <code>lazy()</code> and zero boundaries</td></tr>
+<tr><td><a href="18.client-loading-gate-blocks-public-pages.html">18</a> loading gate</td><td>1 hr</td><td>★★★★ route guards are a pattern you need</td></tr>
+<tr><td><a href="03.security-middleware-baseline.html">03</a> middleware baseline</td><td>2 hrs</td><td>★★★★★ <strong>middleware ORDER is the lesson</strong></td></tr>
+<tr><td><a href="07.database-indexes-and-unique-constraints.html">07</a> indexes</td><td>3 hrs</td><td>★★★★★ learn to read <code>explain()</code></td></tr>
+<tr><td><a href="05.optional-auth-middleware.html">05</a> optionalAuth</td><td>3 hrs</td><td>★★★★★ the trust boundary, structurally</td></tr>
+<tr><td><a href="21.content-length-limits.html">21</a> length limits</td><td>2 hrs</td><td>★★★ mostly mechanical</td></tr>
+<tr><td><a href="13.add-a-test-suite.html">13</a> tests</td><td>4–6 hrs</td><td>★★★★★ unblocks everything else</td></tr>
+<tr><td><a href="02.central-validation-layer.html">02</a> zod validation</td><td>6–8 hrs</td><td>★★★★★ industry-standard skill</td></tr>
+<tr><td><a href="06.single-http-client-with-interceptors.html">06</a> HTTP client</td><td>6–8 hrs</td><td>★★★★★ where logic belongs</td></tr>
+<tr><td><a href="09.shared-pagination-contract.html">09</a> pagination</td><td>4 hrs</td><td>★★★ six shapes → one</td></tr>
+<tr><td><a href="11.structured-logging-with-redaction.html">11</a> logging</td><td>3 hrs</td><td>★★★★ request IDs are a revelation</td></tr>
+<tr><td><a href="19.cloudinary-asset-lifecycle.html">19</a> asset lifecycle</td><td>2 hrs</td><td>★★★ fixes a real cost leak</td></tr>
+<tr><td><a href="04.unify-auth-session-model.html">04</a> session model</td><td>5 hrs</td><td>★★★★ fixes 3 real bugs</td></tr>
+<tr><td><a href="14.fix-refresh-token-rotation-race.html">14</a> rotation race</td><td>3 hrs</td><td>★★★★ race conditions, concretely</td></tr>
+<tr><td><a href="12.atomic-cascade-deletes.html">12</a> transactions</td><td>5 hrs</td><td>★★★★ needs a replica set</td></tr>
+<tr><td><a href="16.consistent-response-envelope.html">16</a> envelope</td><td>5 hrs</td><td>★★☆ breaking, do opportunistically</td></tr>
+<tr><td><a href="15.deterministic-feed-pagination.html">15</a> feed</td><td>4 hrs</td><td>★★★ cursor pagination is worth knowing</td></tr>
+<tr><td><a href="08.service-layer-extraction.html">08</a> service layer</td><td>15+ hrs</td><td>★★★ defer</td></tr>
+<tr><td><a href="10.direct-to-cloudinary-uploads.html">10</a> direct uploads</td><td>10+ hrs</td><td>★★★ defer</td></tr>
+</tbody></table></div>
+
+<h2>A realistic plan</h2>
+
+<p>Assuming a few hours a week around everything else. Adjust freely. The ordering matters more than the timeline.</p>
+
+<figure><svg viewBox="0 0 900 185" role="img" aria-label="Five stages: quick wins, then the safety net of tests and middleware, then the trust boundary trio, then inputs and data, then optional remainder">
+<defs><marker id="sp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--faint)"/></marker></defs>
+<text x="0" y="12" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">A few hours a week — the ordering matters more than the timeline</text>
+
+<rect x="0" y="28" width="168" height="32" rx="3" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1"/>
+<text x="10" y="43" style="font-family:var(--ui);font-size:11px;font-weight:700" fill="var(--ink)">WEEKS 1–2</text>
+<text x="10" y="55" style="font-family:var(--ui);font-size:8.5px" fill="var(--faint)">quick wins, build confidence</text>
+<rect x="0" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="19" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">22</text>
+<rect x="43" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="62" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">20</text>
+<rect x="86" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="105" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">01</text>
+<rect x="129" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="148" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">17</text>
+<rect x="0" y="94" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="19" y="106" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">18</text>
+<text x="0" y="128" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">each finished in one sitting</text>
+<line x1="170" y1="44" x2="181" y2="44" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#sp)"/>
+
+<rect x="183" y="28" width="168" height="32" rx="3" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1"/>
+<text x="193" y="43" style="font-family:var(--ui);font-size:11px;font-weight:700" fill="var(--ink)">WEEKS 3–4</text>
+<text x="193" y="55" style="font-family:var(--ui);font-size:8.5px" fill="var(--faint)">the safety net</text>
+<rect x="183" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="202" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">13</text>
+<rect x="226" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="245" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">03</text>
+<text x="183" y="128" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">write the failing tests first</text>
+<line x1="353" y1="44" x2="364" y2="44" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#sp)"/>
+
+<rect x="366" y="28" width="168" height="32" rx="3" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1"/>
+<text x="376" y="43" style="font-family:var(--ui);font-size:11px;font-weight:700" fill="var(--ink)">WEEKS 5–7</text>
+<text x="376" y="55" style="font-family:var(--ui);font-size:8.5px" fill="var(--faint)">the trust boundary</text>
+<rect x="366" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="385" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">05</text>
+<rect x="409" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="428" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">04</text>
+<rect x="452" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="471" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">06</text>
+<text x="366" y="128" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">read all three before</text>
+<text x="366" y="141" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">starting any of them</text>
+<line x1="536" y1="44" x2="547" y2="44" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#sp)"/>
+
+<rect x="549" y="28" width="168" height="32" rx="3" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1"/>
+<text x="559" y="43" style="font-family:var(--ui);font-size:11px;font-weight:700" fill="var(--ink)">WEEKS 8–10</text>
+<text x="559" y="55" style="font-family:var(--ui);font-size:8.5px" fill="var(--faint)">inputs and data</text>
+<rect x="549" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="568" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">02</text>
+<rect x="592" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="611" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">21</text>
+<rect x="635" y="72" width="39" height="17" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="654" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--accent)">07</text>
+<text x="549" y="128" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">run explain() before</text>
+<text x="549" y="141" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">and after — watch it drop</text>
+<line x1="719" y1="44" x2="730" y2="44" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#sp)"/>
+
+<rect x="732" y="28" width="168" height="32" rx="3" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1"/>
+<text x="742" y="43" style="font-family:var(--ui);font-size:11px;font-weight:700" fill="var(--ink)">LATER</text>
+<text x="742" y="55" style="font-family:var(--ui);font-size:8.5px" fill="var(--faint)">if you still want to</text>
+<rect x="732" y="72" width="39" height="17" rx="2" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="751" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">09</text>
+<rect x="775" y="72" width="39" height="17" rx="2" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="794" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">11</text>
+<rect x="818" y="72" width="39" height="17" rx="2" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="837" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">12</text>
+<rect x="861" y="72" width="39" height="17" rx="2" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="880" y="84" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">14</text>
+<rect x="732" y="94" width="39" height="17" rx="2" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="751" y="106" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--faint)">19</text>
+<rect x="775" y="94" width="39" height="17" rx="2" fill="none" stroke="var(--k5)" stroke-width="1" stroke-dasharray="3 2"/><text x="794" y="106" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--k5)">08</text>
+<rect x="818" y="94" width="39" height="17" rx="2" fill="none" stroke="var(--k5)" stroke-width="1" stroke-dasharray="3 2"/><text x="837" y="106" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--k5)">10</text>
+<text x="732" y="128" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">dashed = deferred</text>
+
+<text x="0" y="172" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">After each stage, build a small feature. If the refactor was worth it the feature is noticeably easier — and if it was not, you have learned something more valuable than the refactor was.</text>
+</svg><figcaption><a href="20.remove-dead-code.html">20</a> is deceptively valuable and that is why it sits in week one: adding ESLint to the server takes ten minutes, and <code>no-constant-condition</code> catches the <code>if (0)</code> that made account deletion a no-op. <b>That is a real lesson about tooling catching what review misses</b>, and it costs you an afternoon rather than a weekend.</figcaption></figure>
+
+<h2>How to approach a refactor without losing a month</h2>
+
+<p><strong>Set a stopping condition before you start.</strong> “I am converting the user routes to zod” is a task. “I am adding validation” is a project that never ends. Write down what done looks like before the first line.</p>
+
+<p><strong>Migrate incrementally, never big-bang.</strong> Every document in this folder is written so the old and new code can coexist. Routes without a <code>validate()</code> call keep working exactly as they do now. Hooks not yet on <code>apiClient</code> keep working. You can ship after every single route. Take that seriously. It is the difference between a refactor that lands and one that sits on a branch for three months and gets abandoned.</p>
+
+<p><strong>Commit per unit, not per session.</strong> <code>refactor: convert user routes to zod schemas</code>, then <code>refactor: convert video routes</code>. Not <code>refactor: validation</code>.</p>
+
+<p><strong>Keep the app running the whole time.</strong> If your branch cannot start the server, you have gone too far in one step. Back up and split it.</p>
+
+<p><strong>After each refactor, build something small.</strong> Add a feature: a “sort by most viewed” option, an edit button, anything. If the refactor was worth it, the feature will be noticeably easier. If it was not, you have learned something more valuable than the refactor was.</p>
+
+<div class="deep"><span class="t">A note on portfolios</span>
+<p>Since this is a learning project you will likely show people: <strong>do not refactor for the sake of a portfolio.</strong> Nobody reviewing your code will notice a service layer.</p>
+<p>They will notice that you found a CSRF vulnerability in your own project, understood <em>why</em> CORS does not prevent it, and fixed it. Depth on a few things beats surface polish on everything, and it is much better preparation for interviews, where you get asked to explain a decision rather than show a folder structure.</p></div>
+
+<h2>When you get stuck</h2>
+
+<p>Every document explains the reasoning before the code, deliberately. If a snippet does not make sense, the gap is usually one concept underneath it. Go read about that concept rather than pasting the snippet faster.</p>
+
+<p>The concepts most likely to be the actual blocker:</p>
+
+<ul>
+<li><strong>Middleware order and the request lifecycle</strong> → <a href="03.security-middleware-baseline.html">03</a></li>
+<li><strong>Same-origin policy, CORS vs CSRF</strong> → <a href="../vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a></li>
+<li><strong>Compound index field order (the ESR rule)</strong> → <a href="07.database-indexes-and-unique-constraints.html">07</a></li>
+<li><strong>MongoDB sessions and transactions</strong> → <a href="12.atomic-cascade-deletes.html">12</a></li>
+<li><strong>React Suspense and error boundaries</strong> → <a href="17.missing-suspense-boundaries.html">17</a></li>
+<li><strong>Race conditions and idempotency</strong> → <a href="14.fix-refresh-token-rotation-race.html">14</a></li>
+</ul>
+
+<h2>Where this fits</h2>
+
+<ul>
+<li><a href="../vulnerabilities/index.html">The vulnerabilities guide</a>. Do that folder first. It is smaller, more urgent, and it teaches you <em>why</em> these structures matter.</li>
+<li><a href="../index.html">The audit index</a>. Both folders in one implementation order, the old-vs-new architecture diagrams, the conflict register, and the seven decisions only you can make.</li>
+</ul>
+
+<p>One last thing. Forty-two documents is a lot to receive about code you wrote while learning. Every codebase of this size has a list like this. Most just never get audited. The fact that yours has recognisable structure, consistent naming, separated concerns at the file level, and a real auth flow at all is why an audit this specific was possible. Plenty of first backends do not get past “it returns JSON”.</p>
+
+<p><strong>Take the list as a map, not a verdict.</strong></p>
+
+</div>
+
+<nav class="chain">
+<a href="../vulnerabilities/index.html"><span class="d">Previous</span><span class="t">Vulnerabilities guide</span></a>
+<a class="nx" href="01.fail-fast-env-config.html"><span class="d">Next</span><span class="t">S01 · Fail-fast validated config</span></a>
+</nav>
+</div></body></html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silent Authorization Failures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>20</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 20 of 20</span><i></i><span>Unchecked write results</span></p>
+<h1>Operations report success when the write silently did not happen</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 4 out of 10, low" style="color:var(--k3)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">4</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="66" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="78" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k3)">Low</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both — server misreports, client trusts it</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Broken access control feedback / unchecked write results</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">deletePlaylist.ts:17-21</span> · <span class="src">updateTweet.ts:17-35</span> · <span class="src">comment.controller.ts:129-137</span></dd></div>
+<div class="r"><dt>Not a bypass</dt><dd><strong>No authorization boundary is crossed.</strong> Every ownership filter here is correct and no unauthorised data is modified. Only the reporting is wrong.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p>Several handlers scope a write by ownership, correctly, and then fail to check whether the write actually matched anything. <strong>Mongoose write results are objects, and objects are truthy</strong>, so the guards never fire.</p>
+
+<h3><code>deletePlaylist</code>: the clearest case</h3>
+
+<div class="cw"><span class="lg">ts · deletePlaylist.ts:17-21</span><pre><code><i class="k">const</i> deletedPlaylist = <i class="k">await</i> Playlist.deleteOne({
+  _id: playlistId,
+  owner: req.user._id,          <i class="ok">// ← the filter is correct</i>
+});
+<i class="bad">if (!deletedPlaylist) throw new ApiError(400, "PLAYLIST NOT DELETED");</i>
+
+<i class="k">return</i> res.status(<i class="n">200</i>).json(
+  <i class="k">new</i> ApiResponse(<i class="n">200</i>, { result: deletedPlaylist }, <i class="s">"PLAYLIST DELETED SUCCESSFULLY"</i>)
+);</code></pre></div>
+
+<p>The filter is right: a non-owner cannot delete someone else's playlist. But <code>deleteOne</code> resolves to <code>{ acknowledged: true, deletedCount: 0 }</code> when nothing matched, and that object is truthy. So attempting to delete a playlist you do not own returns:</p>
+
+<div class="cw"><span class="lg">http · the actual response</span><pre><code>HTTP <i class="ok">200</i>  {<i class="s">"success"</i>: <i class="k">true</i>, <i class="s">"message"</i>: <i class="bad">"PLAYLIST DELETED SUCCESSFULLY"</i>,
+       <i class="s">"data"</i>: {<i class="s">"result"</i>: {<i class="s">"acknowledged"</i>: <i class="k">true</i>, <i class="bad">"deletedCount": 0</i>}}}</code></pre></div>
+
+<p><strong>The security boundary held. The report is wrong.</strong></p>
+
+<figure><svg viewBox="0 0 900 340" role="img" aria-label="A reference table of what each Mongoose method returns when nothing matched, showing that only the findOne family returns null and therefore only those guards can ever fire">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">What each method returns when nothing matched — and whether <tspan font-family="var(--mono)">if (!x)</tspan> can fire</text>
+
+<text x="0" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">METHOD</text>
+<text x="300" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">RETURNS ON NO-MATCH</text>
+<text x="640" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">FALSY?</text>
+<text x="740" y="40" style="font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">GUARD FIRES?</text>
+
+<rect x="0" y="48" width="900" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="14" y="67" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">deleteOne() / updateOne()</text>
+<text x="300" y="67" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">{ acknowledged: true, deletedCount: 0 }</text>
+<text x="640" y="67" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">no</text>
+<text x="740" y="67" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">✗ never</text>
+
+<rect x="0" y="82" width="900" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="14" y="101" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">find()</text>
+<text x="300" y="101" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">[]</text>
+<text x="640" y="101" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">no</text>
+<text x="740" y="101" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">✗ never</text>
+
+<rect x="0" y="116" width="900" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="14" y="135" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">aggregate([… $merge])</text>
+<text x="300" y="135" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">[]  — always, even on success</text>
+<text x="640" y="135" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">no</text>
+<text x="740" y="135" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">✗ never</text>
+
+<rect x="0" y="150" width="900" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="14" y="169" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">create()</text>
+<text x="300" y="169" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">rejects — never resolves falsy</text>
+<text x="640" y="169" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">n/a</text>
+<text x="740" y="169" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">✗ unreachable</text>
+
+<rect x="0" y="184" width="900" height="30" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="14" y="203" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">doc.save()</text>
+<text x="300" y="203" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">the document itself</text>
+<text x="640" y="203" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">no</text>
+<text x="740" y="203" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">✗ never</text>
+
+<rect x="0" y="222" width="900" height="30" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="14" y="241" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">findById() / findOne()</text>
+<text x="300" y="241" style="font-family:var(--mono);font-size:9.5px" fill="var(--accent)">null</text>
+<text x="640" y="241" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">yes</text>
+<text x="740" y="241" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">✓ correct</text>
+
+<rect x="0" y="256" width="900" height="30" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="14" y="275" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">findOneAndUpdate() / findOneAndDelete()</text>
+<text x="300" y="275" style="font-family:var(--mono);font-size:9.5px" fill="var(--accent)">null</text>
+<text x="640" y="275" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">yes</text>
+<text x="740" y="275" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">✓ correct</text>
+
+<text x="0" y="312" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Only the <tspan font-family="var(--mono)" font-size="10px">findOne</tspan> family returns <tspan font-family="var(--mono)" font-size="10px">null</tspan>. Everywhere else <tspan font-family="var(--mono)" font-size="10px">if (!result) throw</tspan> reads like error handling and provides none —</text>
+<text x="0" y="328" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">which is <tspan font-weight="600" fill="var(--ink)">worse than no check</tspan>, because it stops anyone from noticing a real one is missing.</text>
+</svg><figcaption>Worth keeping this table to hand. The three green rows are why the sibling playlist handlers are correct: <code>updatePlaylist</code>, <code>addVideoToPlaylist</code> and <code>removeVideoFromPlaylist</code> all use <code>findOneAndUpdate</code> and check for <code>null</code>. <b>Three of the four playlist mutations report correctly and one does not</b> — the difference is the method chosen, not the care taken.</figcaption></figure>
+
+<h3><code>updateTweet</code>: reports success without returning anything</h3>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="An aggregation ending in $merge sends documents to the output collection rather than the cursor, so the returned array is always empty and both the guard and the response payload are broken">
+<defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="mg2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Where the documents go, and where the code looks for them</text>
+
+<rect x="0" y="30" width="230" height="48" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+<text x="115" y="50" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">$match  →  $set</text>
+<text x="115" y="68" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">the update itself is correct</text>
+<line x1="232" y1="54" x2="272" y2="54" stroke="currentColor" stroke-width="1.3" marker-end="url(#mg2)" style="color:var(--accent)"/>
+
+<rect x="278" y="30" width="230" height="48" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="393" y="50" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">$merge into "tweets"</text>
+<text x="393" y="68" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">documents go HERE ✓</text>
+
+<line x1="393" y1="78" x2="393" y2="100" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#mg2)"/>
+<rect x="278" y="104" width="230" height="40" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="393" y="129" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--accent)">the write really happens</text>
+
+<line x1="510" y1="54" x2="550" y2="54" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#mg)"/>
+<rect x="556" y="30" width="344" height="48" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="728" y="50" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">the returned cursor</text>
+<text x="728" y="68" text-anchor="middle" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k9)">[]  — always, success or not</text>
+
+<line x1="728" y1="78" x2="728" y2="100" stroke="var(--k9)" stroke-width="1.4"/>
+<line x1="640" y1="100" x2="816" y2="100" stroke="var(--k9)" stroke-width="1.4"/>
+<line x1="640" y1="100" x2="640" y2="120" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#mg)"/>
+<line x1="816" y1="100" x2="816" y2="120" stroke="var(--k9)" stroke-width="1.3" marker-end="url(#mg)"/>
+
+<rect x="536" y="124" width="208" height="52" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="640" y="144" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">!updatedTweet → false</text>
+<text x="640" y="163" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">the 404 never fires</text>
+
+<rect x="756" y="124" width="144" height="52" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="828" y="144" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--ink)">tweet[0] → undefined</text>
+<text x="828" y="163" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">body has no tweet</text>
+
+<text x="0" y="208" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Editing someone else's tweet returns <tspan font-weight="600" fill="var(--ink)">200 “TWEET UPDATED SUCCESSFULLY”</tspan>. Editing your own returns 200 with an empty body, so the client cannot</text>
+<text x="0" y="224" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">update its cache from the response and has to refetch. <tspan font-weight="600" fill="var(--ink)">That second half is a live product bug, not a hypothetical.</tspan></text>
+<text x="0" y="244" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">An aggregation with <tspan font-family="var(--mono)" font-size="10px">$merge</tspan> is also the wrong tool for a single-document update — heavier than an update, and it discards the result by design.</text>
+</svg><figcaption>This one is subtler than the <code>deleteOne</code> case because the pipeline <em>works</em> — the tweet really is updated. <b><code>$merge</code> writes to a collection instead of to the cursor</b>, which is its whole purpose, so an empty array is the correct and documented result. The code is reading a channel the stage was never going to use.</figcaption></figure>
+
+<h3><code>deleteComment</code>: orphaned likes</h3>
+
+<div class="cw"><span class="lg">ts · comment.controller.ts:129-137</span><pre><code><i class="k">if</i> (nestedComments.length &gt; <i class="n">0</i>) {
+  <i class="k">for</i> (<i class="k">let</i> com <i class="k">of</i> nestedComments) {
+    <i class="k">const</i> comID = com._id;
+    <i class="k">await</i> Like.<i class="bad">findOneAndDelete</i>({ comment: comID });    <i class="c">// deletes ONE like</i>
+    <i class="k">await</i> com.deleteOne({ _id: comID });
+  }
+}
+
+<i class="k">const</i> searchLike = <i class="k">await</i> Like.<i class="bad">findOneAndDelete</i>({ comment: comment._id });   <i class="c">// ONE like</i></code></pre></div>
+
+<p><code>findOneAndDelete</code> removes a single document. A comment with 40 likes loses one; <strong>39 <code>Like</code> documents survive pointing at a comment that no longer exists.</strong> These then surface in <code>getEveryLikedContent</code>, which populates <code>comment</code> and gets <code>null</code>, so the user's liked-content page renders entries for deleted comments.</p>
+
+<p><span class="src">deleteVideo.ts:35</span> and <span class="src">deleteTweet.ts:24</span> use <code>deleteMany</code> correctly for the same job, so this is an inconsistency rather than a misunderstanding.</p>
+
+<div class="deep"><span class="t">Going deeper · read the return type, do not infer it from the name</span>
+<p>Every bug on this page has the same origin, and it is not carelessness: <strong>the code assumes what a library function returns, based on what the name suggests it does.</strong></p>
+<p><code>deleteOne</code> sounds like it should tell you whether it deleted one. It does not — it tells you whether the <em>command</em> succeeded, and reports separately how many documents matched. Those are different questions, and the API answers the one you did not ask. <code>find</code> sounds like it might return nothing when it finds nothing; it returns an empty array, which is truthy. <code>$merge</code> sounds like a pipeline stage that passes documents onward; it terminates the pipeline.</p>
+<p>The habit worth building is a specific one, and it takes about ten seconds: <strong>before writing a guard on a return value, hover it in your editor and read the actual type.</strong> Not the docs page, not the name — the type. <code>Promise&lt;DeleteResult&gt;</code> tells you immediately that <code>!result</code> is meaningless, because <code>DeleteResult</code> is an object and objects are never falsy.</p>
+<p>The deeper principle is about <em>where truth lives</em>. A write returns two separable facts: <em>did the operation execute</em>, and <em>did it affect anything</em>. Most APIs express the first by resolving-or-rejecting and the second in a field on the result. <code>if (!result)</code> checks neither — it checks whether an object exists, which it always does. The right question is almost always the second one: <code>deletedCount</code>, <code>modifiedCount</code>, <code>matchedCount</code>, or a returned document that is <code>null</code>.</p>
+<p>And the reason this class matters more than its rank suggests: <strong>a check that cannot fire is worse than no check at all.</strong> Absent error handling is visible in review. Error handling that looks correct and does nothing is not — it actively prevents anyone from adding the real one, because the line is already there.</p></div>
+
+<h2>Why it matters</h2>
+
+<p>Rank 4 because <strong>no actual authorization boundary is crossed</strong>. In every case above the ownership filter is correct and unauthorized data is not modified. This is a reporting failure, not an access-control bypass. It still matters:</p>
+
+<ol>
+<li><strong>The client acts on the false success.</strong> <code>useDeletePlaylist</code> resolves successfully, so <span class="src">DeletePlaylistModal.tsx</span> closes and the UI optimistically removes the row. The playlist reappears on the next refetch. The user sees a delete that “didn't stick” with no explanation.</li>
+<li><strong>It masks genuine failures.</strong> If <code>deletePlaylist</code> ever stops working — a schema change, a wrong field name, a connection issue — it will keep returning 200 “DELETED SUCCESSFULLY”. You would find out from user reports, not from monitoring.</li>
+<li><strong>It is a probing oracle in reverse.</strong> An attacker enumerating playlist IDs gets 200 for every ID, whether or not it exists and whether or not they own it. That is accidentally good for privacy — but it means you cannot distinguish “attacker probing 10 000 IDs” from normal traffic in your logs, because nothing errors.</li>
+<li><strong><code>updateTweet</code> is a live product bug.</strong> The response contains no tweet, so the client cannot update from it.</li>
+</ol>
+
+<h2>The fix</h2>
+
+<div class="cw"><span class="lg">ts · deletePlaylist.ts</span><pre><code><i class="k">const</i> result = <i class="k">await</i> Playlist.deleteOne({ _id: playlistId, owner: req.user._id });
+<i class="k">if</i> (<i class="ok">result.deletedCount === 0</i>) {
+  <i class="k">throw new</i> ApiError(<i class="n">404</i>, <i class="s">"PLAYLIST NOT FOUND OR YOU DO NOT OWN IT"</i>);
+}
+<i class="k">return</i> res.status(<i class="n">200</i>).json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, { deleted: <i class="k">true</i> }, <i class="s">"PLAYLIST DELETED SUCCESSFULLY"</i>));</code></pre></div>
+
+<p>404 rather than 403, for the same reason as <a href="11.unpublished-videos-readable-by-id.html">V11</a>: 403 confirms the resource exists. A combined message avoids distinguishing the two cases.</p>
+
+<div class="cw"><span class="lg">ts · updateTweet.ts — replace the whole aggregation</span><pre><code><i class="k">const</i> updatedTweet = <i class="k">await</i> Tweet.<i class="ok">findOneAndUpdate</i>(
+  { _id: tweetId, owner: req.user._id },
+  { $set: { content } },
+  { new: <i class="k">true</i>, runValidators: <i class="k">true</i> }
+).populate(<i class="s">"owner"</i>, PUBLIC_USER_FIELDS);
+
+<i class="k">if</i> (!updatedTweet) <i class="k">throw new</i> ApiError(<i class="n">404</i>, <i class="s">"TWEET NOT FOUND OR YOU DO NOT OWN IT"</i>);
+
+<i class="k">return</i> res.status(<i class="n">200</i>).json(
+  <i class="k">new</i> ApiResponse(<i class="n">200</i>, { tweet: updatedTweet }, <i class="s">"TWEET UPDATED SUCCESSFULLY"</i>)
+);</code></pre></div>
+
+<p>Simpler, atomic, correctly authorized, and it actually returns the updated document so the client can use it.</p>
+
+<div class="cw"><span class="lg">ts · comment.controller.ts — deleteComment</span><pre><code><i class="k">const</i> nestedIds = nestedComments.map((c) =&gt; c._id);
+<i class="k">if</i> (nestedIds.length &gt; <i class="n">0</i>) {
+  <i class="k">await</i> Like.<i class="ok">deleteMany</i>({ comment: { $in: nestedIds } });
+  <i class="k">await</i> Comment.<i class="ok">deleteMany</i>({ _id: { $in: nestedIds } });
+}
+<i class="k">await</i> Like.<i class="ok">deleteMany</i>({ comment: comment._id });
+<i class="k">await</i> comment.deleteOne();</code></pre></div>
+
+<p><code>deleteMany</code> with <code>$in</code>, matching what <code>deleteVideo</code> and <code>deleteTweet</code> already do. This also replaces an N-query loop with two queries.</p>
+
+<p>Note the nesting only goes one level deep. A reply to a reply to a comment is not cleaned up. The data model allows arbitrary depth (<span class="src">comment.model.ts</span> has a self-referencing <code>comment</code> field) but every delete path assumes exactly two levels. Either enforce the two-level limit when creating (<code>addCommentToComment</code> should reject a parent that itself has a parent) or make the deletion recursive. <strong>Enforcing the limit is simpler and matches the UI.</strong></p>
+
+<h3>Delete the guards that cannot fire</h3>
+
+<p>Rather than fixing them individually, remove them. <code>asyncHandler</code> already forwards rejections to the error middleware, so a genuine <code>create()</code> or <code>save()</code> failure is handled correctly today. The <code>if (!x) throw</code> lines add nothing.</p>
+
+<div class="cw"><span class="lg">bash</span><pre><code>cd server
+grep -rn <i class="s">"if (!.*) throw new ApiError"</i> src/controllers/ | wc -l</code></pre></div>
+
+<p>Work through them and keep only the ones checking a value that can genuinely be <code>null</code>: <code>findById</code>, <code>findOne</code>, <code>findOneAndUpdate</code>, <code>findByIdAndUpdate</code>, <code>findOneAndDelete</code>. Those return <code>null</code> on no-match and the guards are correct and necessary.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><a href="06.account-deletion-is-a-noop.html">V06</a> is the extreme version of this same pattern: an operation that reports success having done nothing. Same root cause — not verifying that a write happened.</li>
+<li><a href="../suggestions/12.atomic-cascade-deletes.html">S12</a> restructures <code>deleteComment</code>, <code>deleteVideo</code>, and <code>deleteTweet</code> into transactional helpers. <strong>The <code>deleteMany</code> fix above is subsumed by that document.</strong> If you are implementing it, do not patch <code>deleteComment</code> twice.</li>
+<li><a href="11.unpublished-videos-readable-by-id.html">V11</a> establishes the 404-over-403 convention used here. Apply it consistently.</li>
+<li><a href="../suggestions/16.consistent-response-envelope.html">S16</a>. Several handlers here return internal Mongo result objects (<code>{acknowledged, deletedCount}</code>) directly to the client. That document replaces them with meaningful payloads.</li>
+<li><a href="../suggestions/13.add-a-test-suite.html">S13</a>. “Delete a resource you do not own, assert 404 and assert the resource still exists” is a three-line test that catches this entire class. It belongs in the first batch of tests.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="19.dead-privilege-fields.html"><span class="d">Previous</span><span class="t">V19 · Dead privilege and moderation fields</span></a>
+<a class="nx" href="../suggestions/index.html"><span class="d">Next</span><span class="t">Next folder · How to work through the suggestions</span></a>
+</nav>
+</div></body></html>

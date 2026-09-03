@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch History IDOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>07</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 07 of 20</span><i></i><span>Broken access control · IDOR</span></p>
+<h1>Unauthenticated write to any user's watch history, via <code>?userId=</code></h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 7 out of 10, high" style="color:var(--k7)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">7</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k7)">High</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both — server accepts it, client is what taught the API this shape</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Broken access control (IDOR) / missing authentication</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">user.routes.ts:53</span> · <span class="src">addToWatchHistory.ts:8-30</span> · <span class="src">useUpdateWatchHistory.ts:14-21</span></dd></div>
+<div class="r"><dt>Start here</dt><dd>The cleanest possible illustration of the trust boundary in this codebase. Fix it, then <code>grep -rn "req.query.userId" src/</code> and find the other eight. <strong>That grep is the moment the idea lands.</strong></dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p>The route has no authentication middleware:</p>
+
+<div class="cw"><span class="lg">ts · server/src/routes/user.routes.ts</span><pre><code>userRouter.route(<i class="s">"/history"</i>).get(<i class="ok">verifyJWT</i>, getWatchHistory);        <i class="c">// protected</i>
+userRouter.route(<i class="s">"/history/:videoId"</i>).post(addToWatchHistory);        <i class="bad">// NOT protected</i></code></pre></div>
+
+<p>And the controller takes the target user's identity from the query string:</p>
+
+<div class="cw"><span class="lg">ts · addToWatchHistory.ts</span><pre><code><i class="k">const</i> addToWatchHistory = asyncHandler(<i class="k">async</i> (req, res) =&gt; {
+  <i class="k">const</i> { userId } = <i class="bad">req.query</i>;          <i class="c">// ← caller-supplied</i>
+  <i class="k">const</i> { videoId } = req.params;
+
+  <i class="k">if</i> (!isValidObjectId(videoId)) <i class="k">throw new</i> ApiError(<i class="n">400</i>, <i class="s">"Invalid video ID"</i>);
+  <i class="k">if</i> (!isValidObjectId(userId))
+    <i class="k">return</i> res.status(<i class="n">200</i>).json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, { result: <i class="k">false</i> }, <i class="s">"USER NOT LOGGED IN"</i>));
+
+  <i class="k">await</i> User.findByIdAndUpdate(<i class="bad">userId</i>, { $pull: { watchHistory: toObjectId(videoId) } });
+  <i class="k">await</i> User.findByIdAndUpdate(<i class="bad">userId</i>, {
+    $push: { watchHistory: { $each: [toObjectId(videoId)], $position: <i class="n">0</i>, $slice: <i class="n">50</i> } },
+  });
+  ...
+});</code></pre></div>
+
+<p><code>req.user</code> is never consulted. The only check on <code>userId</code> is that it is a syntactically valid ObjectId. <strong>Anyone who knows a user ID can write to that user's watch history.</strong></p>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="The read endpoint takes identity from the verified token while the write endpoint takes it from the query string, an asymmetry that reveals the endpoint was built for client convenience rather than designed">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Same resource, same file, opposite trust model</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">READING your history · correct</text>
+<rect x="0" y="52" width="250" height="48" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="125" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">GET /users/history</text>
+<text x="125" y="90" text-anchor="middle" style="font-family:var(--mono);font-size:10px;font-weight:600" fill="var(--accent)">verifyJWT</text>
+<line x1="252" y1="76" x2="298" y2="76" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#a1)"/>
+<rect x="304" y="52" width="280" height="48" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="444" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">req.user._id</text>
+<text x="444" y="90" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">derived by the server from a signature</text>
+<line x1="586" y1="76" x2="632" y2="76" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#a1)"/>
+<rect x="638" y="52" width="262" height="48" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="769" y="82" text-anchor="middle" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--accent)">only your own history</text>
+
+<text x="0" y="142" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">WRITING to a history · unprotected</text>
+<rect x="0" y="152" width="250" height="48" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.4"/>
+<text x="125" y="172" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">POST /users/history/:videoId</text>
+<text x="125" y="190" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">(no middleware at all)</text>
+<line x1="252" y1="176" x2="298" y2="176" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="304" y="152" width="280" height="48" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="444" y="172" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">req.query.userId</text>
+<text x="444" y="190" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">asserted by whoever sent the request</text>
+<line x1="586" y1="176" x2="632" y2="176" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="638" y="152" width="262" height="48" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="769" y="182" text-anchor="middle" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--k9)">anybody's history</text>
+
+<text x="0" y="230" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The read is safe and the write is not — an unusual and telling asymmetry. It suggests the write endpoint was built for the client's</text>
+<text x="0" y="246" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">convenience rather than designed: the client already knew the user id, so it sent it, and the server simply believed it.</text>
+</svg><figcaption>Two lines apart in the same router, and the difference between them is the whole idea. <b><code>verifyJWT</code> does not merely check a token — it is what turns identity from something the caller <em>claims</em> into something the server <em>computes</em>.</b> Every finding in this folder that shares this shape shares that missing step.</figcaption></figure>
+
+<h2>Exploit</h2>
+
+<div class="cw"><span class="lg">bash</span><pre><code><i class="c"># no cookie, no token, no account required</i>
+curl -X POST <i class="s">"https://your-api.example/api/v1/users/history/&lt;any-video-id&gt;?userId=&lt;victim-user-id&gt;"</i></code></pre></div>
+
+<figure><svg viewBox="0 0 900 220" role="img" aria-label="An attacker harvests user IDs from an unauthenticated search, loops fifty writes against a victim, and the slice-50 cap completely replaces their real history">
+<defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three steps, no account at any point</text>
+
+<rect x="0" y="30" width="256" height="72" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<circle cx="24" cy="54" r="11" fill="var(--k9)"/><text x="24" y="58" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">1</text>
+<text x="44" y="58" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">harvest user IDs</text>
+<text x="16" y="78" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">GET /search/q/a</text>
+<text x="16" y="93" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">unauthenticated, no result limit</text>
+<line x1="258" y1="66" x2="304" y2="66" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#e1)"/>
+
+<rect x="310" y="30" width="256" height="72" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<circle cx="334" cy="54" r="11" fill="var(--k9)"/><text x="334" y="58" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">2</text>
+<text x="354" y="58" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">loop 50 writes</text>
+<text x="326" y="78" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">POST …/history/&lt;vid&gt;?userId=…</text>
+<text x="326" y="93" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">one per attacker-chosen video</text>
+<line x1="568" y1="66" x2="614" y2="66" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#e1)"/>
+
+<rect x="620" y="30" width="280" height="72" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<circle cx="644" cy="54" r="11" fill="var(--k9)"/><text x="644" y="58" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">3</text>
+<text x="664" y="58" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">history fully replaced</text>
+<text x="636" y="78" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">$slice: 50 evicts every real entry</text>
+<text x="636" y="93" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">no undo, no audit trail</text>
+
+<rect x="0" y="122" width="900" height="44" rx="3" fill="var(--surface2)" stroke="var(--k5)" stroke-width="1.3"/>
+<text x="16" y="142" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k5)">The <tspan font-family="var(--mono)">$slice: 50</tspan> cap looks like a mitigation. It is the opposite.</text>
+<text x="16" y="158" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">A bounded array means fifty requests are enough to evict everything genuine — the cap is what makes the attack efficient rather than merely noisy.</text>
+
+<text x="0" y="192" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Getting a victim's user id is trivial and unauthenticated: <tspan font-family="var(--mono)" font-size="10px">/search/q/a</tspan>, <tspan font-family="var(--mono)" font-size="10px">/homepage/:username</tspan> and <tspan font-family="var(--mono)" font-size="10px">/feeds</tspan> all return <tspan font-family="var(--mono)" font-size="10px">_id</tspan>.</text>
+<text x="0" y="208" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The feed is public by design, so closing V08 and V09 raises the cost of this attack without removing it. The route is what has to change.</text>
+</svg><figcaption>Worth noticing how a defensive-looking detail became an offensive one. <code>$slice: 50</code> was added to stop the array growing without bound — a sensible instinct — and it happens to make a fifty-request loop sufficient for total replacement. <b>Bounds are not access control.</b></figcaption></figure>
+
+<h2>Why it matters</h2>
+
+<p>Watch history is not a trivial field. Three distinct harms:</p>
+
+<ol>
+<li><strong>Fabricated evidence about a person's behaviour.</strong> The victim's own history page becomes a record of things they did not do. If the platform ever surfaces history to anyone else, or uses it for recommendations, that fabrication propagates. Someone could plant a history of content that is embarrassing, or in some jurisdictions incriminating, on an account they do not control.</li>
+<li><strong>Destruction of the user's real data.</strong> Fifty pushes evict every genuine entry. There is no undo and no audit trail.</li>
+<li><strong>It is a write primitive on the <code>User</code> collection reachable with no credentials.</strong> Today it is constrained to <code>$push</code>/<code>$pull</code> on <code>watchHistory</code> with a validated ObjectId. That is a narrow escape, and it holds only as long as nobody widens this handler. The structural problem is an unauthenticated route that mutates an arbitrary user document, and that is what needs fixing, not just this field.</li>
+</ol>
+
+<p>Note the reverse direction is correctly protected: <code>GET /users/history</code> uses <code>verifyJWT</code> and reads <code>req.user._id</code>. So the <em>read</em> is safe and the <em>write</em> is not, which is an unusual and telling asymmetry.</p>
+
+<div class="deep"><span class="t">Going deeper · assert versus derive</span>
+<p>Every endpoint that involves “who is doing this” answers the question in one of two ways, and the entire difference between a secure API and this one is which.</p>
+<p><strong>Asserted</strong> identity arrives in the request: a query parameter, a body field, a plain header. The server reads it and believes it. This is fast to build, easy to debug, and completely unenforceable — the request is written by the client, and the client may be <code>curl</code>.</p>
+<p><strong>Derived</strong> identity is computed by the server from something the client cannot forge: a signature over a token, a session id it looks up. The client still <em>sends</em> something, but what it sends is proof, not a claim. There is no parameter for the caller to change, because the answer is not in the request at all.</p>
+<p>The reason this pattern spreads through a codebase is that it starts as a genuine convenience. The client already knows the user id — it just rendered the profile page — so passing it saves the server a lookup. Every individual instance looks harmless, and the read endpoints mostly are: learning whether some user liked some video is a small leak. Then one day someone writes a <em>write</em> endpoint in the same house style, and the same harmless pattern is now an arbitrary-user mutation.</p>
+<p>The structural cure is to make asserting impossible rather than discouraged. That is what <a href="../suggestions/05.optional-auth-middleware.html">S05</a> does: once <code>optionalAuth</code> populates <code>req.user</code>, the <code>?userId=</code> parameter is deleted from every signature, and there is no longer a parameter for a future endpoint to trust. <strong>The bug stops being fixed and starts being unrepresentable.</strong></p>
+<p>The habit to carry away is a question for every handler you write: <em>is the identity in this line something the caller told me, or something I worked out?</em></p></div>
+
+<h2>Root cause: the <code>?userId=</code> pattern</h2>
+
+<p>This is not an isolated slip. Passing the acting user's identity as a query parameter is a pattern used throughout the API:</p>
+
+<div class="tw"><table><thead><tr><th>Endpoint</th><th>File</th><th>Uses <code>?userId=</code></th></tr></thead><tbody>
+<tr><td><code>POST /users/history/:videoId</code></td><td><span class="src">addToWatchHistory.ts:9</span></td><td class="c9"><strong>writes to it</strong></td></tr>
+<tr><td><code>GET /videos/:videoId</code></td><td><span class="src">getVideoById.ts:11</span></td><td>like status</td></tr>
+<tr><td><code>GET /comments/v/:video_ID</code></td><td><span class="src">comment.controller.ts:207</span></td><td>like status</td></tr>
+<tr><td><code>GET /comments/t/:tweet_ID</code></td><td><span class="src">comment.controller.ts:321</span></td><td>like status</td></tr>
+<tr><td><code>GET /comments/c/:comment_ID</code></td><td><span class="src">comment.controller.ts:430</span></td><td>like status</td></tr>
+<tr><td><code>GET /tweets/:tweetId</code></td><td><span class="src">fetchTweet.ts:13</span></td><td>like status</td></tr>
+<tr><td><code>GET /homepage/:username</code></td><td><span class="src">homepage.controller.ts:12</span></td><td>subscribe status</td></tr>
+<tr><td><code>GET /search/q/:text</code></td><td><span class="src">searchUserText.controller.ts:13</span></td><td>like status</td></tr>
+<tr><td><code>GET /users/channel/:username</code></td><td><span class="src">getUserChannelProfile.ts:10</span></td><td>as <code>adminId</code></td></tr>
+</tbody></table></div>
+
+<p>The read endpoints leak far less (you learn whether some user liked some video), but they share the same flaw: <strong>the server is trusting the client's claim about who it is.</strong> Fixing only <code>addToWatchHistory</code> leaves the pattern in place for the next endpoint someone adds.</p>
+
+<h2>The fix</h2>
+
+<h3>Step 1. Protect this route and take the identity from the token</h3>
+
+<div class="cw"><span class="lg">ts · server/src/routes/user.routes.ts</span><pre><code>userRouter.route(<i class="s">"/history/:videoId"</i>).post(<i class="ok">requireAuth</i>, addToWatchHistory);</code></pre></div>
+
+<div class="cw"><span class="lg">ts · addToWatchHistory.ts</span><pre><code><i class="k">const</i> addToWatchHistory = asyncHandler(<i class="k">async</i> (req, res) =&gt; {
+  <i class="k">const</i> userId = <i class="ok">req.user!._id</i>;                     <i class="c">// from the verified token</i>
+  <i class="k">const</i> { videoId } = req.params;
+
+  <i class="k">if</i> (!isValidObjectId(videoId)) <i class="k">throw new</i> ApiError(<i class="n">400</i>, <i class="s">"INVALID VIDEO ID"</i>);
+
+  <i class="c">// confirm the video exists and is visible before recording it</i>
+  <i class="k">const</i> video = <i class="k">await</i> Video.findOne({ _id: videoId, isPublished: <i class="k">true</i> }).select(<i class="s">"_id"</i>);
+  <i class="k">if</i> (!video) <i class="k">throw new</i> ApiError(<i class="n">404</i>, <i class="s">"VIDEO NOT FOUND"</i>);
+
+  <i class="c">// both operations scoped to the authenticated user</i>
+  <i class="k">await</i> User.updateOne({ _id: userId }, { $pull: { watchHistory: video._id } });
+  <i class="k">await</i> User.updateOne(
+    { _id: userId },
+    { $push: { watchHistory: { $each: [video._id], $position: <i class="n">0</i>, $slice: <i class="n">50</i> } } }
+  );
+
+  <i class="k">return</i> res.status(<i class="n">200</i>).json(<i class="k">new</i> ApiResponse(<i class="n">200</i>, { recorded: <i class="k">true</i> }, <i class="s">"WATCH HISTORY UPDATED"</i>));
+});</code></pre></div>
+
+<p>The <code>$pull</code>-then-<code>$push</code> sequence has to stay as two operations, because MongoDB rejects <code>$pull</code> and <code>$push</code> on the same field in one update, but both must be scoped to the authenticated user. The video existence check closes a second small hole: today you can insert <em>any</em> valid ObjectId into a history array, including IDs of videos that do not exist.</p>
+
+<h3>Step 2. Client: stop sending <code>userId</code></h3>
+
+<div class="cw"><span class="lg">ts · client/src/hooks/data-fetching/useUpdateWatchHistory.ts</span><pre><code><i class="k">const</i> useUpdateWatchHistory = () =&gt;
+  useMutation({
+    mutationKey: [<i class="s">"update-watch-history"</i>],
+    mutationFn: <i class="k">async</i> ({ videoId }: { videoId: string }) =&gt;
+      apiClient.post(<i class="s">`/users/history/${videoId}`</i>).then((r) =&gt; r.data),
+  });</code></pre></div>
+
+<p>The <code>userId</code> parameter is removed from the hook's signature, so <strong>every caller that passes it becomes a TypeScript error</strong>, which is how you find them all.</p>
+
+<p>Handle the anonymous case on the client: only call this hook when <code>useAuth().user</code> exists. The server no longer has a “USER NOT LOGGED IN” success path (it returns 401), so the client must not call it for logged-out viewers.</p>
+
+<h3>Step 3. Kill the pattern everywhere else</h3>
+
+<p>Introduce <code>optionalAuth</code>, a middleware that populates <code>req.user</code> when a valid token is present and moves on silently when it is not. Then every read endpoint in the table above drops its <code>?userId=</code> parameter and reads <code>req.user?._id</code>.</p>
+
+<p>That middleware is specified in <a href="../suggestions/05.optional-auth-middleware.html">S05</a>. It also replaces the ad-hoc inline version currently in <span class="src">view.route.ts:10-16</span>, which is broken in its own way: it only checks <code>req.headers.authorization</code>, but this app authenticates with <strong>cookies</strong>, so for a normal logged-in browser user it never runs <code>verifyJWT</code> and <code>req.user</code> is always undefined.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><a href="../suggestions/05.optional-auth-middleware.html">S05</a> is the systematic fix. <strong>Implement that first</strong>, then this document's Step 1 and Step 2 are two small edits within it. Doing this document alone leaves eight other endpoints on the same broken pattern.</li>
+<li><a href="08.user-object-overexposure.html">V08</a> and <a href="09.email-addresses-exposed-on-public-endpoints.html">V09</a> supply the user IDs that make this exploitable at scale. Closing those raises the cost of the attack but does not fix it. IDs also leak through the feed, which is public by design.</li>
+<li><a href="../suggestions/06.single-http-client-with-interceptors.html">S06</a>. Step 2's rewrite assumes the shared <code>apiClient</code>. If you do this before that refactor, keep the raw <code>fetch</code> and just drop the query parameter.</li>
+<li>Does <strong>not</strong> conflict with <a href="03.no-csrf-protection-with-cross-site-cookies.html">V03</a>. Adding <code>requireAuth</code> here makes the route cookie-dependent and therefore CSRF-relevant; the CSRF token requirement from that document applies to it once protected.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="06.account-deletion-is-a-noop.html"><span class="d">Previous</span><span class="t">V06 · Account deletion silently does nothing</span></a>
+<a class="nx" href="08.user-object-overexposure.html"><span class="d">Next</span><span class="t">V08 · Full user document exposed to anonymous callers</span></a>
+</nav>
+</div></body></html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Public Health Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>22</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 22 of 22</span><i></i><span>Operability</span></p>
+<h1>The health check requires authentication, so nothing can monitor it</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 5 out of 10, quick win" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">5</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="78" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">Quick win</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: tiny</strong></dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">healthCheck.route.ts:9-12</span> · <span class="src">healthCheck.controller.ts</span></dd></div>
+<div class="r"><dt>Confirmed</dt><dd><span class="src">logs/http.log</span> shows it happening: <code>{"statusCode":401,"url":"/api/v1/health"}</code>.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<div class="cw"><span class="lg">ts · server/src/routes/healthCheck.route.ts</span><pre><code><i class="k">const</i> healthCheckRouter = Router();
+<i class="bad">healthCheckRouter.use(verifyJWT);</i>          <i class="c">// applied to EVERY route in this file</i>
+
+healthCheckRouter.route(<i class="s">"/"</i>).get(healthCheck);
+healthCheckRouter.route(<i class="s">"/user"</i>).get(checkUserAuthDetails);</code></pre></div>
+
+<p><code>GET /api/v1/health</code> returns <strong>401</strong> to any caller without a valid access token. An uptime monitor, a load balancer, a container orchestrator, or Render's own health probe cannot use it. <span class="src">logs/http.log</span> shows exactly this happening:</p>
+
+<div class="cw"><span class="lg">logs/http.log</span><pre><code>{<i class="s">"level"</i>:<i class="s">"http"</i>,<i class="s">"message"</i>:<i class="s">"Request completed"</i>,<i class="s">"method"</i>:<i class="s">"GET"</i>,<i class="bad">"statusCode":401</i>,<i class="s">"url"</i>:<i class="s">"/api/v1/health"</i>}</code></pre></div>
+
+<p>Two endpoints with different audiences got the same middleware, because <code>router.use()</code> applies to the whole file.</p>
+
+<h2>There is a second problem: the check does not check anything</h2>
+
+<div class="cw"><span class="lg">ts · healthCheck.controller.ts</span><pre><code><i class="k">const</i> healthCheck = asyncHandler(<i class="k">async</i> (req, res) =&gt; {
+  <i class="k">const</i> response = <i class="k">new</i> ApiResponse(<i class="n">200</i>, {}, <i class="s">"SERVICE IS HEALTHY"</i>);
+  <i class="k">return</i> res.status(<i class="n">200</i>).json(response);
+});   <i class="bad">// returns 200 as long as Express is running</i></code></pre></div>
+
+<p>If MongoDB is unreachable — so every request 500s and the app is completely non-functional — this still reports healthy. <strong>A health check that cannot report unhealthy provides no signal.</strong></p>
+
+<figure><svg viewBox="0 0 900 290" role="img" aria-label="Liveness asks whether the process is alive and failing it should trigger a restart; readiness asks whether the process can serve traffic and failing it should stop routing without restarting">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Two different questions, two different correct responses</text>
+
+<rect x="0" y="30" width="430" height="150" rx="3" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="16" y="52" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">GET /health · liveness</text>
+<text x="16" y="76" style="font-family:var(--ui);font-size:12px;font-weight:600" fill="var(--ink)">“Is the process alive?”</text>
+<line x1="16" y1="88" x2="414" y2="88" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="16" y="110" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">If this fails → <tspan font-weight="600" fill="var(--ink)">restart me</tspan></text>
+<text x="16" y="132" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">Must NOT depend on external services.</text>
+<text x="16" y="150" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">A Mongo outage here causes a restart loop —</text>
+<text x="16" y="164" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">and restarting does not fix Mongo.</text>
+
+<rect x="470" y="30" width="430" height="150" rx="3" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="486" y="52" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">GET /health/ready · readiness</text>
+<text x="486" y="76" style="font-family:var(--ui);font-size:12px;font-weight:600" fill="var(--ink)">“Can I serve traffic?”</text>
+<line x1="486" y1="88" x2="884" y2="88" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="486" y="110" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">If this fails → <tspan font-weight="600" fill="var(--ink)">stop routing to me, do not restart</tspan></text>
+<text x="486" y="132" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">Dependencies belong here.</text>
+<text x="486" y="150" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">readyState === 1, then admin().ping()</text>
+<text x="486" y="164" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">— a ping proves the connection is usable, not merely open</text>
+
+<rect x="0" y="198" width="900" height="44" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<text x="14" y="218" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">503 on failure, not 200.</text>
+<text x="14" y="234" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">Monitors key on the status code. Returning <tspan font-family="var(--mono)">{"status": "degraded"}</tspan> with HTTP 200 means <tspan font-weight="600" fill="var(--ink)">nothing alerts.</tspan></text>
+
+<text x="0" y="272" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Both are public. Expose nothing sensitive — no version string, no dependency versions, no connection details, no hostnames. Do not add <tspan font-family="var(--mono)" font-size="10px">mongoose.version</tspan> “for debugging”; that is free reconnaissance.</text>
+</svg><figcaption>The distinction is worth having even without an orchestrator, because it forces the question <em>what should happen when this fails?</em> — and the two answers are genuinely different. <b>A single health check that mixes them will either restart your process during a database outage, or keep serving traffic through one.</b></figcaption></figure>
+
+<h2>Proposed picture</h2>
+
+<div class="cw"><span class="lg">ts · server/src/routes/healthCheck.route.ts</span><pre><code><i class="k">const</i> healthCheckRouter = Router();
+
+healthCheckRouter.route(<i class="s">"/"</i>).get(liveness);        <i class="ok">// public</i>
+healthCheckRouter.route(<i class="s">"/ready"</i>).get(readiness);  <i class="ok">// public</i>
+healthCheckRouter.route(<i class="s">"/user"</i>).get(<i class="ok">requireAuth</i>, checkUserAuthDetails);
+
+<i class="k">export default</i> healthCheckRouter;</code></pre></div>
+
+<div class="cw"><span class="lg">ts · server/src/controllers/healthCheck.controller.ts</span><pre><code><i class="k">export const</i> liveness = asyncHandler(<i class="k">async</i> (_req, res) =&gt; {
+  <i class="k">return</i> res.status(<i class="n">200</i>).json({ status: <i class="s">"ok"</i>, uptime: Math.floor(process.uptime()) });
+});
+
+<i class="k">export const</i> readiness = asyncHandler(<i class="k">async</i> (_req, res) =&gt; {
+  <i class="k">const</i> checks: Record&lt;string, <i class="s">"ok"</i> | <i class="s">"fail"</i>&gt; = {};
+
+  <i class="c">// readyState 1 === connected</i>
+  checks.database = mongoose.connection.readyState === <i class="n">1</i> ? <i class="s">"ok"</i> : <i class="s">"fail"</i>;
+
+  <i class="k">if</i> (checks.database === <i class="s">"ok"</i>) {
+    <i class="k">try</i> {
+      <i class="c">// a ping proves the connection is usable, not merely open</i>
+      <i class="k">await</i> mongoose.connection.db!.admin().ping();
+    } <i class="k">catch</i> {
+      checks.database = <i class="s">"fail"</i>;
+    }
+  }
+
+  <i class="k">const</i> healthy = Object.values(checks).every((v) =&gt; v === <i class="s">"ok"</i>);
+
+  <i class="k">return</i> res.status(healthy ? <i class="n">200</i> : <i class="ok">503</i>).json({
+    status: healthy ? <i class="s">"ok"</i> : <i class="s">"degraded"</i>,
+    checks,
+    uptime: Math.floor(process.uptime()),
+  });
+});</code></pre></div>
+
+<p><strong>The response is deliberately not wrapped in <code>ApiResponse</code>.</strong> Health endpoints are consumed by infrastructure, not by your client. A flat, stable shape that never changes is more useful than a project envelope — this is the one documented exception to <a href="16.consistent-response-envelope.html">S16</a>.</p>
+
+<h3>Exempt it from rate limiting and logging</h3>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="c">// rateLimit.middleware.ts</i>
+<i class="k">export const</i> globalLimiter = rateLimit({
+  windowMs: <i class="n">60_000</i>,
+  limit: <i class="n">300</i>,
+  <i class="ok">skip: (req) =&gt; req.path.startsWith("/api/v1/health"),</i>
+  handler,
+});
+
+<i class="c">// requestLogger.middleware.ts</i>
+<i class="ok">if (req.path.startsWith("/api/v1/health")) return next();</i></code></pre></div>
+
+<p>A monitor polling every 30 seconds is well within 300/minute — but if you tighten the limit later, <strong>an alert storm caused by your own rate limiter is a confusing outage to diagnose.</strong> It also writes 2,880 log lines a day of pure noise. Keep logging health <em>failures</em>: the readiness handler can log directly when a check fails.</p>
+
+<h3>Configure your host</h3>
+
+<p>On Render, set the health check path to <code>/api/v1/health</code> in the service settings. Render polls it, will not route traffic to an instance that fails, and will not mark a deploy successful until it passes. <strong>That only works if the endpoint is anonymous</strong>, which is the point of this document.</p>
+
+<h2>A note on <code>notFoundHandler</code></h2>
+
+<div class="cw"><span class="lg">ts · error.middleware.ts:272-274</span><pre><code><i class="k">const</i> error = <i class="k">new</i> ApiError(<i class="n">404</i>, <i class="s">`ROUTE NOT FOUND - ${req.method} ${req.originalUrl}`</i>);</code></pre></div>
+
+<p>This echoes the full requested URL back to the caller. Not a serious leak — the caller supplied the URL — but it reflects arbitrary attacker-controlled text into a response body, and every 404 from a vulnerability scanner gets logged at <code>warn</code> level with the probe path. Prefer a static message:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code>logService.warn(<i class="s">"route not found"</i>, { method: req.method, path: req.path });
+next(<i class="k">new</i> ApiError(<i class="n">404</i>, <i class="ok">"ROUTE NOT FOUND"</i>));</code></pre></div>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><a href="03.security-middleware-baseline.html">S03</a> adds the global rate limiter this document exempts, and the <code>trust proxy</code> setting that makes the source IP correct in health-failure logs.</li>
+<li><a href="11.structured-logging-with-redaction.html">S11</a>. The log exemption above belongs in that document's rewritten <code>requestLogger</code>.</li>
+<li><a href="16.consistent-response-envelope.html">S16</a>. Health endpoints are the documented exception to the standard envelope.</li>
+<li><a href="04.unify-auth-session-model.html">S04</a>. <code>GET /health/user</code> is a duplicate of <code>GET /users/current-user</code> and overlaps with <code>GET /users/me</code>. Resolve the duplication there.</li>
+<li><a href="../vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a> renames <code>verifyJWT</code> to <code>requireAuth</code>, used above.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="21.content-length-limits.html"><span class="d">Previous</span><span class="t">S21 · Content length limits</span></a>
+<a class="nx" href="../RANKING.html"><span class="d">Next</span><span class="t">Priority ranking — the ordered work queue</span></a>
+</nav>
+</div></body></html>

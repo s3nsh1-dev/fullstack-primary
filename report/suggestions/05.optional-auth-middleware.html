@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>optionalAuth Middleware</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>05</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 05 of 22</span><i></i><span>The trust boundary, structurally</span></p>
+<h1>Replace the <code>?userId=</code> pattern with an <code>optionalAuth</code> middleware</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 8 out of 10, high impact" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">8</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">High impact</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Both</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: small-medium.</strong> One middleware, nine controllers, nine client hooks</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">auth.middleware.ts</span> · 9 controllers · 9 client hooks · <span class="src">view.route.ts:10-16</span></dd></div>
+<div class="r"><dt>Why it transfers</dt><dd>It is the structural version of “never trust the client” — moving a decision from <em>the caller asserts it</em> to <em>the server derives it</em>. Build this once and you will never write an endpoint that takes the acting user's ID as a parameter again.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<p>Nine endpoints ask the client to declare who is making the request, via a query parameter:</p>
+
+<div class="tw"><table><thead><tr><th>Endpoint</th><th>File:line</th><th>Parameter</th><th>Used for</th></tr></thead><tbody>
+<tr><td><code>POST /users/history/:videoId</code></td><td><span class="src">addToWatchHistory.ts:9</span></td><td><code>userId</code></td><td class="c9"><strong>writes to that user</strong></td></tr>
+<tr><td><code>GET /videos/:videoId</code></td><td><span class="src">getVideoById.ts:11</span></td><td><code>userId</code></td><td>like status</td></tr>
+<tr><td><code>GET /comments/v/:video_ID</code></td><td><span class="src">comment.controller.ts:207</span></td><td><code>userId</code></td><td>like status</td></tr>
+<tr><td><code>GET /comments/t/:tweet_ID</code></td><td><span class="src">comment.controller.ts:321</span></td><td><code>userId</code></td><td>like status</td></tr>
+<tr><td><code>GET /comments/c/:comment_ID</code></td><td><span class="src">comment.controller.ts:430</span></td><td><code>userId</code></td><td>like status</td></tr>
+<tr><td><code>GET /tweets/:tweetId</code></td><td><span class="src">fetchTweet.ts:13</span></td><td><code>userId</code></td><td>like status</td></tr>
+<tr><td><code>GET /tweets/user/:userId</code></td><td><span class="src">getUserTweets.ts:57</span></td><td>path param</td><td class="c7">like status — <strong>wrong id</strong></td></tr>
+<tr><td><code>GET /homepage/:username</code></td><td><span class="src">homepage.controller.ts:12</span></td><td><code>userId</code></td><td>subscribe status</td></tr>
+<tr><td><code>GET /users/channel/:username</code></td><td><span class="src">getUserChannelProfile.ts:10</span></td><td><code>adminId</code></td><td>subscribe status</td></tr>
+<tr><td><code>GET /search/q/:text</code></td><td><span class="src">searchUserText.controller.ts:13</span></td><td><code>userId</code></td><td>like status</td></tr>
+</tbody></table></div>
+
+<figure><svg viewBox="0 0 900 300" role="img" aria-label="Three separate attempts at optional authentication exist in the codebase and each is broken differently: a trusted query parameter, a header check on a cookie-based app, and a comparison against the wrong user id">
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three attempts at the same idea, three different failures</text>
+
+<rect x="0" y="30" width="900" height="76" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<circle cx="26" cy="56" r="11" fill="var(--k9)"/><text x="26" y="60" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">1</text>
+<text x="48" y="52" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">The query parameter — nine endpoints</text>
+<text x="48" y="72" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">const { userId } = req.query;</text>
+<text x="48" y="92" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">The server believes the caller's claim about who the caller is. One of the nine is a write — that is V07.</text>
+
+<rect x="0" y="114" width="900" height="76" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<circle cx="26" cy="140" r="11" fill="var(--k9)"/><text x="26" y="144" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">2</text>
+<text x="48" y="136" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">The inline version in view.route.ts — checks the wrong channel</text>
+<text x="48" y="156" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">if (req.headers.authorization) return verifyJWT(req, res, next);</text>
+<text x="48" y="176" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">This app authenticates with COOKIES. For every real browser user the branch is skipped and req.user is undefined —</text>
+
+<rect x="0" y="198" width="900" height="76" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.5"/>
+<circle cx="26" cy="224" r="11" fill="var(--k9)"/><text x="26" y="228" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:700" fill="var(--surface)">3</text>
+<text x="48" y="220" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">getUserTweets.ts:57 — compares against the wrong person entirely</text>
+<text x="48" y="240" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">{ $eq: ["$likedBy", toObjectId(userId)] }   ← userId is the profile being VIEWED</text>
+<text x="48" y="260" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">So isLiked means “did the channel owner like their own tweet”, not “did I like it”. A logic bug the pattern makes easy to write.</text>
+
+<text x="0" y="294" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Three people solved the same problem three times and none of them had a shared answer to reach for. <tspan font-weight="600" fill="var(--ink)">That is the actual finding.</tspan></text>
+</svg><figcaption>Row 2 is the one worth dwelling on. It is a genuine attempt at exactly the middleware this document proposes — <b>written correctly for a bearer-token app, in a cookie-based one.</b> It fails silently: logged-in users are simply counted as anonymous in <code>view.controller.ts</code>, and nothing errors.</figcaption></figure>
+
+<h2>Proposed picture</h2>
+
+<p>One middleware that populates <code>req.user</code> when a valid token is present and does nothing when it is not.</p>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="One resolveUser function does all the token parsing, and two thin exports apply different policies to its result: requireAuth throws and optionalAuth continues">
+<defs><marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">One resolver, two policies — the parsing is never duplicated</text>
+
+<rect x="260" y="30" width="380" height="88" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="450" y="52" text-anchor="middle" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">resolveUser(req)</text>
+<text x="276" y="72" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">· cookie first, then Authorization header</text>
+<text x="276" y="87" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">· jwt.verify, payload shape check</text>
+<text x="276" y="102" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">· load user · isSuspended · isDeactivated · tokenVersion</text>
+<text x="624" y="112" text-anchor="end" style="font-family:var(--ui);font-size:9px;font-weight:600" fill="var(--accent)">returns a user or null</text>
+
+<line x1="380" y1="118" x2="250" y2="150" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ra)"/>
+<line x1="520" y1="118" x2="650" y2="150" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ra)"/>
+
+<rect x="20" y="154" width="400" height="62" rx="3" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="36" y="176" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--ink)">requireAuth</text>
+<text x="36" y="194" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">null → <tspan font-family="var(--mono)">throw ApiError(401)</tspan></text>
+<text x="36" y="209" style="font-family:var(--ui);font-size:9.5px" fill="var(--faint)">for every write, and every private read</text>
+
+<rect x="480" y="154" width="400" height="62" rx="3" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="496" y="176" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--ink)">optionalAuth</text>
+<text x="496" y="194" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">null → <tspan font-family="var(--mono)">req.user = undefined</tspan>, continue</text>
+<text x="496" y="209" style="font-family:var(--ui);font-size:9.5px" fill="var(--faint)">for public reads that personalise</text>
+
+<text x="0" y="242" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The two exports differ by one line each. Everything hard — token extraction, verification, account status, version checking — happens once.</text>
+</svg><figcaption>The shape matters as much as the behaviour. <b>Two middlewares that each parse a token are two middlewares that will eventually parse it differently</b> — which is precisely how the three broken variants above came to exist. One resolver with two thin policies keeps them honest.</figcaption></figure>
+
+<div class="cw"><span class="lg">ts · server/src/middleware/auth.middleware.ts</span><pre><code><i class="k">const</i> AUTH_USER_FIELDS =
+  <i class="s">"_id username fullname email avatar coverImage isDeactivated isSuspended tokenVersion"</i>;
+
+<i class="c">/** Extract and verify a token. Returns null for any failure. */</i>
+<i class="k">const</i> resolveUser = <i class="k">async</i> (req: Request) =&gt; {
+  <i class="k">const</i> token =
+    req.cookies?.accessToken ||
+    req.header(<i class="s">"Authorization"</i>)?.replace(<i class="s">"Bearer "</i>, <i class="s">""</i>);
+  <i class="k">if</i> (!token) <i class="k">return null</i>;
+
+  <i class="k">let</i> decoded: jwt.JwtPayload;
+  <i class="k">try</i> {
+    decoded = jwt.verify(token, env.ACCESS_TOKEN_SECRET) <i class="k">as</i> jwt.JwtPayload;
+  } <i class="k">catch</i> {
+    <i class="k">return null</i>;
+  }
+  <i class="k">if</i> (<i class="k">typeof</i> decoded !== <i class="s">"object"</i> || <i class="k">typeof</i> decoded._id !== <i class="s">"string"</i>) <i class="k">return null</i>;
+
+  <i class="k">const</i> user = <i class="k">await</i> User.findById(decoded._id).select(AUTH_USER_FIELDS);
+  <i class="k">if</i> (!user) <i class="k">return null</i>;
+  <i class="k">if</i> (user.isSuspended || user.isDeactivated) <i class="k">return null</i>;
+  <i class="k">if</i> ((decoded.tokenVersion ?? <i class="n">0</i>) !== (user.tokenVersion ?? <i class="n">0</i>)) <i class="k">return null</i>;
+
+  <i class="k">return</i> user;
+};
+
+<i class="c">/** Rejects unauthenticated requests. */</i>
+<i class="k">export const</i> requireAuth = asyncHandler(<i class="k">async</i> (req, _res, next) =&gt; {
+  <i class="k">const</i> user = <i class="k">await</i> resolveUser(req);
+  <i class="k">if</i> (!user) <i class="k">throw new</i> ApiError(<i class="n">401</i>, <i class="s">"UNAUTHENTICATED REQUEST"</i>);
+  req.user = user;
+  next();
+});
+
+<i class="c">/** Populates req.user when possible; never rejects. */</i>
+<i class="k">export const</i> optionalAuth = asyncHandler(<i class="k">async</i> (req, _res, next) =&gt; {
+  req.user = (<i class="k">await</i> resolveUser(req)) ?? <i class="k">undefined</i>;
+  next();
+});</code></pre></div>
+
+<p>One caveat on <code>resolveUser</code> returning <code>null</code> for suspended accounts: <code>requireAuth</code> then reports 401 rather than the 403 that <a href="../vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a> specifies. If you want the distinction — and you should, so the client can show “your account is suspended” instead of silently logging the user out — have <code>resolveUser</code> <em>throw</em> for status failures and return <code>null</code> only for missing or invalid tokens, then catch in <code>optionalAuth</code>:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">export const</i> optionalAuth = asyncHandler(<i class="k">async</i> (req, _res, next) =&gt; {
+  <i class="k">try</i> {
+    req.user = (<i class="k">await</i> resolveUser(req)) ?? <i class="k">undefined</i>;
+  } <i class="k">catch</i> {
+    req.user = <i class="k">undefined</i>;      <i class="c">// a suspended user browsing public pages is just anonymous</i>
+  }
+  next();
+});</code></pre></div>
+
+<h3>Routes</h3>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="c">// public reads that personalise</i>
+videoRouter.route(<i class="s">"/:videoId"</i>).get(<i class="ok">optionalAuth</i>, getVideoById);
+tweetRouter.route(<i class="s">"/:tweetId"</i>).get(<i class="ok">optionalAuth</i>, fetchTweet);
+tweetRouter.route(<i class="s">"/user/:userId"</i>).get(<i class="ok">optionalAuth</i>, getUserTweets);
+commentRouter.route(<i class="s">"/v/:video_ID"</i>).get(<i class="ok">optionalAuth</i>, getVideoComments);
+commentRouter.route(<i class="s">"/t/:tweet_ID"</i>).get(<i class="ok">optionalAuth</i>, getTweetComments);
+commentRouter.route(<i class="s">"/c/:comment_ID"</i>).get(<i class="ok">optionalAuth</i>, getCommentsComment);
+HomeRouter.route(<i class="s">"/:username"</i>).get(<i class="ok">optionalAuth</i>, getDetailsForHomepage);
+userRouter.route(<i class="s">"/channel/:username"</i>).get(<i class="ok">optionalAuth</i>, getUserChannelProfile);
+userRouter.route(<i class="s">"/profile/:userId"</i>).get(<i class="ok">optionalAuth</i>, fetchUserById);
+searchUserTextRouter.route(<i class="s">"/q/:searchText"</i>).get(<i class="ok">optionalAuth</i>, searchingText);
+feedRouter.get(<i class="s">"/"</i>, <i class="ok">optionalAuth</i>, getFeed);
+viewRouter.post(<i class="s">"/:videoId"</i>, <i class="ok">optionalAuth</i>, incrementView);   <i class="c">// replaces the broken inline version</i>
+
+<i class="c">// the write becomes fully protected</i>
+userRouter.route(<i class="s">"/history/:videoId"</i>).post(<i class="ok">requireAuth</i>, addToWatchHistory);</code></pre></div>
+
+<h3>Controllers</h3>
+
+<div class="cw"><span class="lg">ts · the change is mechanical</span><pre><code><i class="c">// before</i>
+<i class="k">const</i> { userId } = req.query;
+<i class="k">if</i> (userId &amp;&amp; isValidObjectId(userId)) { ... }
+
+<i class="c">// after</i>
+<i class="k">const</i> viewerId = req.user?._id;
+<i class="k">if</i> (viewerId) { ... }</code></pre></div>
+
+<p><code>isValidObjectId</code> checks disappear. <code>req.user._id</code> is an ObjectId from a database document, not a string from the network. <strong>That removes roughly fifteen validation calls.</strong></p>
+
+<p><span class="src">getUserTweets.ts:57</span> gets a genuine fix, not just a refactor:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="c">// before — "did the profile owner like their own tweet"</i>
+{ $eq: [<i class="s">"$likedBy"</i>, <i class="bad">toObjectId(userId)</i>] }
+<i class="c">// after — "did I like it"</i>
+{ $eq: [<i class="s">"$likedBy"</i>, <i class="ok">req.user?._id ?? null</i>] }</code></pre></div>
+
+<p><span class="src">view.controller.ts</span> gets its fingerprint fixed for free, because <code>req.user</code> is now populated for cookie-authenticated users. Combined with <code>app.set("trust proxy", 1)</code> from <a href="03.security-middleware-baseline.html">S03</a>, <code>ipAddress</code> also becomes the real client IP rather than the proxy's.</p>
+
+<h3>Client</h3>
+
+<div class="cw"><span class="lg">ts · client/src/hooks/data-fetching/useFetchSingleVideo.ts</span><pre><code><i class="c">// before</i>
+<i class="s">`${URL}/videos/${videoId}?userId=${userId}`</i>
+<i class="c">// after</i>
+<i class="s">`${URL}/videos/${videoId}`</i></code></pre></div>
+
+<p>Delete <code>userId</code> from each hook's argument type. <strong>Every caller passing it becomes a TypeScript error</strong>, which is how you find all of them. Several currently pass <code>user?._id</code> with an optional chain that silently sends <code>?userId=undefined</code>.</p>
+
+<h2>Why this is worth doing beyond the security fix</h2>
+
+<p>Three things improve at once:</p>
+
+<ul>
+<li><strong>Cache correctness.</strong> Query keys currently embed <code>userId</code> (<code>["video", videoId, userId]</code>). With identity coming from the cookie, keys simplify, and the bug where a logged-out user's cache entry gets reused for a logged-in one disappears.</li>
+<li><strong>Fewer round trips of wrongness.</strong> <code>getVideoById</code> currently returns <code>isLikedByUser: false</code> for a logged-in user whose client forgot to pass <code>userId</code>. Silent, and only visible as “the like button doesn't show my like”.</li>
+<li><strong>One place to change.</strong> Adding “and the viewer must not be blocked by the author” later is one middleware edit, not ten.</li>
+</ul>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Closes</strong> <a href="../vulnerabilities/07.unauthenticated-write-to-any-users-watch-history.html">V07</a>.</li>
+<li><strong>Prerequisite for</strong> <a href="../vulnerabilities/11.unpublished-videos-readable-by-id.html">V11</a>. The owner-preview exception needs <code>req.user</code> on a public route.</li>
+<li><strong>Prerequisite for</strong> <a href="../vulnerabilities/08.user-object-overexposure.html">V08</a>. The <code>isSelf</code> check needs <code>req.user</code>.</li>
+<li><a href="../vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a>. The status checks and <code>tokenVersion</code> check are folded into <code>resolveUser</code> above. <strong>That document and this one modify the same function</strong> — implement together, using this version.</li>
+<li><a href="../vulnerabilities/19.dead-privilege-fields.html">V19</a> renames <code>adminId</code> → <code>viewerId</code> in <code>getUserChannelProfile</code>. This document removes the parameter entirely, superseding that rename.</li>
+<li><a href="06.single-http-client-with-interceptors.html">S06</a>. The client-side parameter removal is much easier once every call goes through one place.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="04.unify-auth-session-model.html"><span class="d">Previous</span><span class="t">S04 · One session model, cookie-only tokens</span></a>
+<a class="nx" href="06.single-http-client-with-interceptors.html"><span class="d">Next</span><span class="t">S06 · One HTTP client with interceptors</span></a>
+</nav>
+</div></body></html>

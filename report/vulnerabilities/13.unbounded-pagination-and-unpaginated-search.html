@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unbounded Result Limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Vulnerabilities</a><span class="sep">/</span><span>13</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Vulnerability 13 of 20</span><i></i><span>Resource exhaustion</span></p>
+<h1>Unbounded result limits, and a search endpoint with no pagination at all</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 6 out of 10, high" style="color:var(--k7)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">6</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="90" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--k7)">High</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Server</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Resource exhaustion / denial of service</dd></div>
+<div class="r"><dt>Location</dt><dd><span class="src">searchUserText.controller.ts</span> · <span class="src">feed.controller.ts:8-13</span> · <span class="src">getEveryLikedContent.ts</span> · <span class="src">getUserPlaylists.ts</span> · <span class="src">comment.controller.ts:207,321,430</span> · <span class="src">getWatchHistory.ts</span> · <span class="src">getSubscribedChannels.ts</span> · <span class="src">getLikedVideos.ts</span></dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>The issue</h2>
+
+<p>Pagination is implemented inconsistently across the API, and in most places the caller controls the page size with no upper bound.</p>
+
+<h3>Category A. <code>limit</code> accepted from the caller with no cap</h3>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="c">// feed.controller.ts:9</i>
+<i class="k">const</i> limit = <i class="bad">Number(req.query.limit) || 30</i>;
+
+<i class="c">// getEveryLikedContent.ts:10</i>
+<i class="k">const</i> limit = <i class="bad">Number(req.query.limit) || 10</i>;
+
+<i class="c">// getUserPlaylists.ts:11 · getWatchHistory.ts:12 — identical shape</i>
+<i class="k">const</i> limit = <i class="bad">Number(req.query.limit) || 10</i>;
+
+<i class="c">// comment.controller.ts:207 — and again at 321 and 430</i>
+<i class="k">const</i> { page = <i class="n">1</i>, limit = <i class="n">10</i>, userId } = req.query;</code></pre></div>
+
+<p><code>?limit=1000000</code> is honoured by every one of these.</p>
+
+<p>The two controllers that <em>do</em> validate, <span class="src">getAllVideos.ts:15-24</span> and <span class="src">getUserTweets.ts:16-25</span>, only check <code>limit &gt;= 1</code> and <code>!Number.isNaN(limit)</code>. <strong>A million passes both.</strong></p>
+
+<h3>Category B. No pagination whatsoever</h3>
+
+<div class="cw"><span class="lg">ts · searchUserText.controller.ts — four queries, zero limits</span><pre><code>User.find({ $or: [{ username: regex }, { fullname: regex }], ... }).select(...),
+Video.aggregate([ { $match: { isPublished: <i class="k">true</i>, $or: [...] } }, { $lookup: ... } ]),
+Tweet.aggregate([ { $match: { content: regex } }, { $lookup: ... }, { $lookup: ... } ]),
+Playlist.aggregate([ { $match: { $or: [{ name: regex }, { description: regex }] } } ]),
+<i class="bad">// there is no $limit anywhere in this file</i></code></pre></div>
+
+<figure><svg viewBox="0 0 900 250" role="img" aria-label="A few hundred bytes of request triggers four collection scans and three joins and can return the entire dataset, an amplification ratio with no upper bound">
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Amplification — bars to scale</text>
+
+<text x="0" y="46" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">WHAT THE ATTACKER SENDS</text>
+<rect x="0" y="56" width="14" height="20" rx="2" fill="var(--accent)"/>
+<text x="24" y="71" style="font-family:var(--mono);font-size:10px" fill="var(--soft)">GET /api/v1/search/q/a</text>
+<text x="230" y="71" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">≈ 300 bytes, no account, no cookie</text>
+
+<line x1="7" y1="84" x2="7" y2="108" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#am)"/>
+
+<text x="0" y="126" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">WHAT YOUR DATABASE DOES</text>
+<rect x="0" y="136" width="880" height="20" rx="2" fill="var(--k9)"/>
+<text x="14" y="151" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--surface)">4 collection scans · unanchored case-insensitive regex · 3 $lookup joins · full result set serialised to JSON</text>
+
+<text x="0" y="186" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">WHAT COMES BACK</text>
+<rect x="0" y="196" width="880" height="20" rx="2" fill="none" stroke="var(--k9)" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="440" y="211" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--k9)">every match, with emails attached — bounded only by the size of your dataset</text>
+
+<text x="0" y="240" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The request is a fixed cost to the attacker and an unbounded cost to you. That ratio, not the absolute numbers, is what makes it a denial-of-service primitive —</text>
+</svg><figcaption>An unanchored <code>$regex</code> cannot use an index, so this is a full scan of four collections no matter how small the query string. With no rate limiting (<a href="05.no-rate-limiting-on-any-endpoint.html">V05</a>) <b>one client saturates the database from a laptop</b>, and every request looks like somebody typing in a search box.</figcaption></figure>
+
+<h3>Category C. Negative and fractional values</h3>
+
+<p><code>getEveryLikedContent</code>, <code>getUserPlaylists</code>, <code>getWatchHistory</code>, and the comment endpoints compute <code>skip = (page - 1) * limit</code> with no lower bound on <code>page</code>. <code>?page=-5&amp;limit=10</code> yields <code>skip = -60</code>. MongoDB rejects a negative <code>$skip</code> with an error, so this surfaces as an <strong>unhandled 500</strong> rather than a security problem — but it is an unauthenticated crash vector, and <code>Number("1.5")</code> passing the <code>page &lt; 1</code> check produces a fractional <code>$skip</code> that also errors.</p>
+
+<h2>Why it matters</h2>
+
+<p>Three distinct failure modes, all reachable without an account:</p>
+
+<ul>
+<li><strong>Memory exhaustion on the Node process.</strong> <code>?limit=1000000</code> on <code>/feeds</code> materialises up to a million documents, each with a joined owner object, into a JavaScript array, then <code>JSON.stringify</code>s the whole thing into a response buffer. Node's default heap is around 1.5–4 GB; a few concurrent requests exceed it and the process is OOM-killed. On Render or Railway that is a restart and dropped connections for everyone.</li>
+<li><strong>Database-side aborts.</strong> <code>getAllVideos</code> and <code>getUserTweets</code> use <code>$sort</code> before <code>$facet</code> on <code>createdAt</code>, which is not indexed (<span class="src">video.model.ts</span> declares no indexes at all). MongoDB aborts an in-memory sort exceeding 100 MB, so a large collection produces query <em>failures</em> rather than slow responses.</li>
+<li><strong>Cheap amplification.</strong> A single unauthenticated GET that costs four collection scans plus three joins and can return your entire dataset.</li>
+</ul>
+
+<p>There is also a <strong>data-exposure</strong> dimension: the same search endpoint returns every matching user's email address (<a href="09.email-addresses-exposed-on-public-endpoints.html">V09</a>). No limit means 26 requests dump the user table. <strong>Capping results is part of that fix, not just a performance concern.</strong></p>
+
+<div class="deep"><span class="t">Going deeper · clamp, do not reject</span>
+<p>There is a design choice buried in the helper below that is worth pulling out, because the instinct goes the other way.</p>
+<p>Given <code>?limit=5000</code> and a maximum of 100, you can either <strong>reject</strong> with a 400, or <strong>clamp</strong> and return 100. The reflex is to reject: the input was invalid, say so. But think about who sends that request. It is your own client with a bug, a third party who read your docs wrong, or an attacker. For the first two, a 400 turns a slightly-wrong request into a broken page; for the third, it makes no difference at all — they were never going to get 5000 rows either way.</p>
+<p>Clamping serves all three correctly. The client gets data instead of an error, the response's own <code>limit</code> field tells them what actually happened, and the attacker gets the same 100 rows they would have got from a rejection, with less signal about where the boundary is.</p>
+<p>The general rule this points at: <strong>reject when the caller must know they were wrong; clamp when a sensible interpretation exists.</strong> A malformed video id has no sensible interpretation — reject. A page size above your maximum has exactly one — clamp. Every clamp you add is also an error path you never have to handle, on either side of the wire.</p>
+<p>The counter-case is worth naming: clamp silently and a client paginating by <code>limit</code> can loop forever if it assumes it got what it asked for. That is why <code>buildPageMeta</code> returns the <em>effective</em> <code>limit</code> and an explicit <code>hasNextPage</code> rather than making the client infer either. <strong>Clamping is only safe when the response says what you did.</strong></p></div>
+
+<h2>The fix</h2>
+
+<h3>One shared helper, used everywhere</h3>
+
+<p>The current situation is that eight controllers each re-implement pagination with different defaults, different validation, and different response field names — <code>havePrevPage</code>, <code>hasPrevPage</code>, and <code>hasPreviousPage</code> all appear. Consolidate:</p>
+
+<div class="cw"><span class="lg">ts · server/src/utils/pagination.ts</span><pre><code><i class="k">import type</i> { Request } <i class="k">from</i> <i class="s">"express"</i>;
+
+<i class="k">const</i> DEFAULT_LIMIT = <i class="n">20</i>;
+<i class="k">const</i> MAX_LIMIT = <i class="n">100</i>;
+
+<i class="k">export type</i> PageParams = { page: number; limit: number; skip: number };
+
+<i class="k">export const</i> getPageParams = (req: Request, defaultLimit = DEFAULT_LIMIT): PageParams =&gt; {
+  <i class="k">const</i> rawPage = Number(req.query.page);
+  <i class="k">const</i> rawLimit = Number(req.query.limit);
+
+  <i class="k">const</i> page = Number.isFinite(rawPage) ? Math.max(<i class="n">1</i>, Math.floor(rawPage)) : <i class="n">1</i>;
+  <i class="k">const</i> limit = Number.isFinite(rawLimit)
+    ? <i class="ok">Math.min(MAX_LIMIT, Math.max(1, Math.floor(rawLimit)))</i>
+    : defaultLimit;
+
+  <i class="k">return</i> { page, limit, skip: (page - <i class="n">1</i>) * limit };
+};
+
+<i class="k">export const</i> buildPageMeta = (total: number, { page, limit }: PageParams) =&gt; {
+  <i class="k">const</i> totalPages = Math.max(<i class="n">1</i>, Math.ceil(total / limit));
+  <i class="k">return</i> {
+    total,
+    totalPages,
+    currentPage: page,
+    limit,                          <i class="c">// the EFFECTIVE limit, after clamping</i>
+    hasNextPage: page &lt; totalPages,
+    hasPrevPage: page &gt; <i class="n">1</i>,
+  };
+};</code></pre></div>
+
+<p><code>Math.floor</code> handles fractional input, <code>Math.max(1, ...)</code> handles negatives and zero, <code>Math.min(MAX_LIMIT, ...)</code> caps the ceiling, and <code>Number.isFinite</code> rejects <code>NaN</code> and <code>Infinity</code>.</p>
+
+<h3>Search needs a hard cap per collection</h3>
+
+<p>Search is not a paginated list in this UI. It is a “top results” panel. Cap each collection rather than paginating:</p>
+
+<div class="cw"><span class="lg">ts · searchUserText.controller.ts</span><pre><code><i class="k">const</i> SEARCH_LIMIT = <i class="n">20</i>;
+
+<i class="k">const</i> searchText = String(req.params.searchText).trim().slice(<i class="n">0</i>, <i class="n">100</i>);
+<i class="k">if</i> (searchText.length &lt; <i class="n">2</i>) {
+  <i class="k">throw new</i> ApiError(<i class="n">400</i>, <i class="s">"SEARCH TEXT MUST BE AT LEAST 2 CHARACTERS"</i>);
+}
+
+<i class="k">const</i> escaped = searchText.replace(/[.*+?^${}()|[\]\\]/g, <i class="s">"\\$&amp;"</i>);
+<i class="k">const</i> regex = <i class="k">new</i> RegExp(escaped, <i class="s">"i"</i>);
+
+<i class="k">const</i> [users, videos, tweets, playlists] = <i class="k">await</i> Promise.all([
+  User.find({ ... }).select(PUBLIC_USER_FIELDS).<i class="ok">limit(SEARCH_LIMIT)</i>,
+  Video.aggregate([ { $match: { ... } }, <i class="ok">{ $limit: SEARCH_LIMIT }</i>, { $lookup: ... } ]),
+  Tweet.aggregate([ { $match: { content: regex } }, <i class="ok">{ $limit: SEARCH_LIMIT }</i>, ... ]),
+  Playlist.aggregate([ { $match: { ... } }, <i class="ok">{ $limit: SEARCH_LIMIT }</i> ]),
+]);</code></pre></div>
+
+<figure><svg viewBox="0 0 900 260" role="img" aria-label="Placing the limit stage after the lookup joins ten thousand documents and then discards all but twenty; placing it before the lookup joins only twenty">
+<defs><marker id="pl1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="pl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Where you put $limit decides how much work happens</text>
+
+<text x="0" y="42" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">$limit AFTER $lookup</text>
+<rect x="0" y="52" width="200" height="46" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="100" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">$match</text>
+<text x="100" y="89" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">10,000 docs</text>
+<line x1="202" y1="75" x2="242" y2="75" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#pl1)"/>
+<rect x="248" y="52" width="300" height="46" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="398" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">$lookup  ×3</text>
+<text x="398" y="89" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">30,000 joins performed</text>
+<line x1="550" y1="75" x2="590" y2="75" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#pl1)"/>
+<rect x="596" y="52" width="200" height="46" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="696" y="72" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">$limit: 20</text>
+<text x="696" y="89" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">9,980 thrown away</text>
+
+<text x="0" y="152" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">$limit BEFORE $lookup</text>
+<rect x="0" y="162" width="200" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="100" y="182" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">$match</text>
+<text x="100" y="199" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">10,000 docs</text>
+<line x1="202" y1="185" x2="242" y2="185" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#pl2)"/>
+<rect x="248" y="162" width="200" height="46" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="348" y="182" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">$limit: 20</text>
+<text x="348" y="199" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">20 docs continue</text>
+<line x1="450" y1="185" x2="490" y2="185" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#pl2)"/>
+<rect x="496" y="162" width="300" height="46" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="646" y="182" text-anchor="middle" style="font-family:var(--mono);font-size:10px" fill="var(--ink)">$lookup  ×3</text>
+<text x="646" y="199" text-anchor="middle" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--accent)">60 joins performed</text>
+
+<text x="0" y="240" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Same output, same stages, one reordering — and 500× less work. An aggregation pipeline runs top to bottom, so a stage only ever sees</text>
+<text x="0" y="256" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">what the stage above it passed down. <tspan font-weight="600" fill="var(--ink)">Narrow as early as the semantics allow.</tspan></text>
+</svg><figcaption>Two details worth carrying into every pipeline you write. <b>Put <code>$limit</code> immediately after <code>$match</code>, before any <code>$lookup</code></b> — joining ten thousand documents and then keeping twenty does the work anyway. And raise the minimum query length from 1 to 2: the current <code>length &lt; 1</code> check permits <code>/search/q/a</code>, which matches nearly everything.</figcaption></figure>
+
+<h3>Add the missing pagination</h3>
+
+<p><code>getSubscribedChannels</code> and <code>getLikedVideos</code> need it <em>added</em>, not capped, since they currently return everything. Both are <code>verifyJWT</code>-adjacent and scoped to one user, so the blast radius is smaller, but a power user with 5 000 likes will time out their own page.</p>
+
+<h3>The real fix for search: a text index</h3>
+
+<p>Unanchored <code>$regex</code> cannot use an index, so every query is a collection scan regardless of limits. For a proper solution, add MongoDB text indexes:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code><i class="c">// video.model.ts</i>
+videoSchema.index({ title: <i class="s">"text"</i>, description: <i class="s">"text"</i> });
+<i class="c">// user.model.ts</i>
+userSchema.index({ username: <i class="s">"text"</i>, fullname: <i class="s">"text"</i> });</code></pre></div>
+
+<p>and query with <code>$text: { $search: term }</code>. That is index-backed and gives relevance scoring for free. The trade-off is that text search matches <strong>whole words</strong>, so it loses substring and prefix behaviour — a search for <code>prog</code> stops matching <code>programming</code>. Decide which behaviour you want before switching; a hybrid (text index for the common case, regex fallback for short prefixes) is also viable. Index definitions are collected in <a href="../suggestions/07.database-indexes-and-unique-constraints.html">S07</a>.</p>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><a href="../suggestions/09.shared-pagination-contract.html">S09</a> is the full version of the helper above, including the client-side typing and the response-shape normalisation. <strong>The helper here and the one there must be the same code.</strong> Implement it once, in S09, and treat this document as the list of call sites to update.</li>
+<li><a href="09.email-addresses-exposed-on-public-endpoints.html">V09</a>. The search caps here and the projection change there are two halves of one edit to <span class="src">searchUserText.controller.ts</span>. Do them together.</li>
+<li><a href="05.no-rate-limiting-on-any-endpoint.html">V05</a> bounds request <em>frequency</em>; this bounds per-request <em>cost</em>. Independent and both necessary.</li>
+<li><a href="12.nosql-operator-injection.html">V12</a> covers regex escaping in <span class="src">getAllVideos.ts</span>, which this document does not repeat. Same file, one pass.</li>
+<li><a href="../suggestions/07.database-indexes-and-unique-constraints.html">S07</a> supplies the indexes that make the <code>$sort</code> stages here viable at all.</li>
+<li><a href="../suggestions/15.deterministic-feed-pagination.html">S15</a>. Note that capping the feed's <code>limit</code> does not fix the feed, because its sort order is randomised per request. Both are needed.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="12.nosql-operator-injection.html"><span class="d">Previous</span><span class="t">V12 · NoSQL operator injection via body input</span></a>
+<a class="nx" href="14.weak-registration-validation.html"><span class="d">Next</span><span class="t">V14 · No password policy on registration</span></a>
+</nav>
+</div></body></html>

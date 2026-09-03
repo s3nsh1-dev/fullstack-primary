@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One HTTP Client</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
+--ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
+--accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
+--w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
+--sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
+--disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
+--body:"Literata",Georgia,'Times New Roman',serif;
+--ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
+--ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
+--accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
+--w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
+--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
+.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
+font-family:var(--ui);font-size:12px;flex-wrap:wrap}
+.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
+.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.top .sep{color:var(--faint)}
+.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
+letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
+.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
+box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
+@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
+.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
+justify-content:center;background:var(--surface2)}
+@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
+.spec dl{margin:0;display:grid;min-width:0}
+.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
+border-bottom:1px solid var(--rule2);align-items:baseline}
+.spec .r:last-child{border-bottom:0}
+.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
+text-transform:uppercase;color:var(--faint);margin:0}
+.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
+.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
+.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
+.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
+.prose{max-width:71ch}.prose>*{max-width:71ch}
+h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
+padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
+h2:first-child{margin-top:8px;border-top:0;padding-top:0}
+h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
+h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
+p{margin:14px 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+a:hover{background:var(--wash);border-bottom-color:var(--accent)}
+.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
+padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
+strong{font-weight:600}em{font-style:italic}
+ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
+li>.cw{margin:10px 0}
+blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
+border-radius:0 3px 3px 0;font-size:16px}
+blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
+code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
+border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
+.cw{margin:22px 0;max-width:none}
+.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
+border-radius:3px 3px 0 0;padding:5px 13px;display:block}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
+pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
+white-space:pre;color:var(--codeink);border-radius:0}
+pre i{font-style:normal}
+pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
+pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
+pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
+:root[data-theme="dark"] pre .ok{color:#4FD6A4}
+.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
+td code{font-size:11.8px}
+.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
+figure{margin:34px 0;max-width:none}
+figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
+border-radius:3px;padding:16px;box-shadow:var(--sh)}
+figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
+padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
+figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
+.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
+background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
+.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--k5);display:block;margin-bottom:10px}
+.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
+.deep ul,.deep ol{font-size:16px}
+.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
+background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
+.chain a:hover{border-color:var(--accent);background:var(--surface2)}
+.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+color:var(--faint);display:block;margin-bottom:5px}
+.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
+.chain .nx{text-align:right}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media print{.top,.chain{display:none}}
+</style>
+</head><body><div class="wrap">
+<nav class="top"><a href="../index.html">Report</a><span class="sep">/</span><a href="index.html">Suggestions</a><span class="sep">/</span><span>06</span></nav>
+
+<header class="mast">
+<p class="eb"><span>Suggestion 06 of 22</span><i></i><span>Where logic belongs</span></p>
+<h1>Consolidate 40+ hand-written requests into one HTTP client</h1>
+</header>
+
+<div class="spec">
+<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="Rank 8 out of 10, high impact" style="color:var(--accent)">
+<text class="gl" x="6" y="12">Rank</text><text class="gn" x="6" y="44">8</text><text class="gd" x="32" y="44">/ 10</text>
+<rect x="6" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="18" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="30" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="42" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="54" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="66" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="78" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="90" y="60" width="7" height="24" rx="1" fill="currentColor"/><rect x="102" y="66" width="7" height="12" rx="1" fill="var(--rule)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--rule)"/>
+<text class="gl" x="6" y="92" fill="var(--accent)">High impact</text></svg></div>
+<dl>
+<div class="r"><dt>Side</dt><dd><strong>Client</strong></dd></div>
+<div class="r"><dt>Category</dt><dd>Impact if adopted · <strong>Effort: medium.</strong> One new file, ~60 hook files touched, mechanical</dd></div>
+<div class="r"><dt>Location</dt><dd>new <span class="src">client/src/lib/apiClient.ts</span> · new <span class="src">lib/queryKeys.ts</span> · ~60 hook files</dd></div>
+<div class="r"><dt>The lesson</dt><dd>The clearest example in this folder of <em>where</em> logic belongs. “Send credentials” is currently a decision made sixty times; afterwards it is one line in one place.</dd></div>
+</dl>
+</div>
+
+<div class="prose">
+
+<h2>Current picture</h2>
+
+<p>The client makes HTTP requests two different ways, in roughly sixty separate hook files, each re-implementing the same concerns.</p>
+
+<figure><svg viewBox="0 0 900 300" role="img" aria-label="Six cross-cutting concerns are currently re-decided in about sixty hook files; the proposal moves each of them into one client where it is decided once">
+<defs><marker id="hc3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">The same six decisions, made sixty times</text>
+
+<text x="0" y="40" style="font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">TODAY · decided per call site</text>
+<text x="560" y="40" style="font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">DECIDED ONCE</text>
+
+<rect x="0" y="50" width="330" height="26" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/><text x="12" y="67" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">two libraries — ~20 axios, ~40 fetch</text>
+<rect x="0" y="80" width="330" height="26" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/><text x="12" y="97" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">base URL redeclared in every file</text>
+<rect x="0" y="110" width="330" height="26" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/><text x="12" y="127" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">credentials opt-in, per call</text>
+<rect x="0" y="140" width="330" height="26" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/><text x="12" y="157" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">four different error-handling styles</text>
+<rect x="0" y="170" width="330" height="26" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1"/><text x="12" y="187" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">envelope unwrapped three different depths</text>
+<rect x="0" y="200" width="330" height="26" rx="2" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.6"/><text x="12" y="217" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">401 handling — nowhere at all</text>
+
+<line x1="336" y1="138" x2="392" y2="138" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#hc3)"/>
+<rect x="400" y="112" width="140" height="52" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="470" y="134" text-anchor="middle" style="font-family:var(--mono);font-size:10.5px;font-weight:600" fill="var(--accent)">apiClient</text>
+<text x="470" y="152" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--soft)">one instance</text>
+<line x1="544" y1="138" x2="596" y2="138" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#hc3)"/>
+
+<rect x="604" y="50" width="296" height="26" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="616" y="67" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">axios.create({ baseURL })</text>
+<rect x="604" y="80" width="296" height="26" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="616" y="97" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">withCredentials: true</text>
+<rect x="604" y="110" width="296" height="26" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="616" y="127" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">request interceptor → x-csrf-token</text>
+<rect x="604" y="140" width="296" height="26" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="616" y="157" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">response interceptor → ApiError</text>
+<rect x="604" y="170" width="296" height="26" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1"/><text x="616" y="187" style="font-family:var(--mono);font-size:9px" fill="var(--accent)">unwrap&lt;T&gt;() — one depth</text>
+<rect x="604" y="200" width="296" height="26" rx="2" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.6"/><text x="616" y="217" style="font-family:var(--mono);font-size:9px;font-weight:600" fill="var(--accent)">401 → refresh → retry, deduplicated</text>
+
+<text x="0" y="256" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Adding the CSRF header from <tspan font-weight="600" fill="var(--ink)">V03</tspan> means editing sixty files. Missing three of them means three broken features, discovered in production,</text>
+<text x="0" y="272" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">on whichever routes nobody clicked during testing. <tspan font-weight="600" fill="var(--ink)">That is the argument for doing this before the CSRF work, not after.</tspan></text>
+<text x="0" y="294" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The last row is the one users already feel: leave a tab open for twenty minutes and every action fails until you reload.</text>
+</svg><figcaption>One of the error styles is worth singling out. <code>useChangeUserPassword</code> does <code>throw new Error(\`… ${error}\`)</code>, which template-stringifies an axios error into <code>"AxiosError: Request failed with status code 400"</code> — <b>the server's actual message is discarded and that string is rendered to the user.</b></figcaption></figure>
+
+<h2>Proposed picture</h2>
+
+<div class="cw"><span class="lg">ts · client/src/lib/apiClient.ts</span><pre><code><i class="k">export class</i> ApiError <i class="k">extends</i> Error {
+  <i class="k">constructor</i>(message: string, <i class="k">readonly</i> status: number, <i class="k">readonly</i> details?: unknown) {
+    <i class="k">super</i>(message);
+    <i class="k">this</i>.name = <i class="s">"ApiError"</i>;
+  }
+}
+
+<i class="k">const</i> readCookie = (name: string): string | <i class="k">undefined</i> =&gt;
+  document.cookie.split(<i class="s">"; "</i>).find((c) =&gt; c.startsWith(<i class="s">`${name}=`</i>))?.split(<i class="s">"="</i>)[<i class="n">1</i>];
+
+<i class="k">export const</i> apiClient: AxiosInstance = axios.create({
+  baseURL: env.VITE_SERVER_URL,
+  <i class="ok">withCredentials: true</i>,             <i class="c">// once, for every request</i>
+  headers: { <i class="s">"Content-Type"</i>: <i class="s">"application/json"</i> },
+  timeout: <i class="n">30_000</i>,
+});
+
+<i class="c">// --- request: attach the CSRF token to mutating calls -------------------</i>
+apiClient.interceptors.request.use((config) =&gt; {
+  <i class="k">const</i> method = (config.method ?? <i class="s">"get"</i>).toUpperCase();
+  <i class="k">if</i> (![<i class="s">"GET"</i>, <i class="s">"HEAD"</i>, <i class="s">"OPTIONS"</i>].includes(method)) {
+    <i class="k">const</i> token = readCookie(<i class="s">"csrfToken"</i>);
+    <i class="k">if</i> (token) config.headers.set(<i class="s">"x-csrf-token"</i>, token);
+  }
+  <i class="k">return</i> config;
+});</code></pre></div>
+
+<div class="deep"><span class="t">Going deeper · the deduplicated refresh, and why it is the hard part</span>
+<p>Most of this file is mechanical. One piece is not, and it is worth taking slowly because it is the piece that decides whether the whole thing works.</p>
+<p>A page load fires several queries at once — feed, session, notifications, sidebar. If the access token has expired, <em>all of them</em> get a 401 within a few milliseconds of each other. A naive interceptor handles each independently, so each one calls <code>/users/refresh-token</code>.</p>
+<p>That is fatal, because <strong>refresh tokens rotate.</strong> The first call succeeds and invalidates the token the other four are still holding. Those four now present a token the server has already retired, and the server correctly rejects them. <strong>The user is logged out by the very mechanism meant to keep them logged in</strong>, and it happens on ordinary page loads rather than rarely.</p>
+<p>The fix is a single shared promise:</p>
+<div class="cw"><span class="lg">ts</span><pre><code><i class="k">let</i> refreshPromise: Promise&lt;<i class="k">void</i>&gt; | <i class="k">null</i> = <i class="k">null</i>;
+
+<i class="k">const</i> refreshSession = (): Promise&lt;<i class="k">void</i>&gt; =&gt; {
+  <i class="c">// Collapse concurrent 401s into a single refresh call.</i>
+  refreshPromise ??= apiClient
+    .post(<i class="s">"/users/refresh-token"</i>)
+    .then(() =&gt; <i class="k">undefined</i>)
+    .finally(() =&gt; { refreshPromise = <i class="k">null</i>; });
+  <i class="k">return</i> refreshPromise;
+};</code></pre></div>
+<p>The first 401 creates the promise; the other four <code>await</code> the same one. One network call, one rotation, then all five retry with the new cookie. The <code>.finally</code> clears the slot so the <em>next</em> expiry gets a fresh call rather than a stale resolved promise.</p>
+<p>Three guards keep it from misbehaving, and each exists for a specific failure:</p>
+<ul>
+<li><strong><code>_retried</code></strong> — if the retried request also 401s, stop. Otherwise you have an infinite loop.</li>
+<li><strong><code>isRefreshCall</code></strong> — a 401 <em>from</em> <code>/refresh-token</code> means the session is genuinely gone. Retrying it recurses.</li>
+<li><strong><code>auth:expired</code> event</strong> — decouples the HTTP layer from React. The auth context listens and clears the cache; <code>apiClient.ts</code> never imports a hook.</li>
+</ul>
+<p>The generalisable idea is <strong>promise coalescing</strong>: when N callers need the result of one expensive, non-idempotent operation, they should share one in-flight promise rather than each starting their own. It shows up wherever a cache misses concurrently — the “thundering herd”, and this is its smallest useful instance.</p></div>
+
+<figure><svg viewBox="0 0 900 320" role="img" aria-label="Without deduplication five simultaneous 401s trigger five rotations and four sessions die; with a shared promise there is one rotation and all five requests retry successfully">
+<defs><marker id="rf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
+<marker id="rf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">One page load, five queries, an expired access token</text>
+
+<text x="0" y="40" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--k9)">WITHOUT DEDUPLICATION</text>
+<rect x="0" y="50" width="130" height="86" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.2"/>
+<text x="65" y="72" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">5 queries</text>
+<text x="65" y="88" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">all 401 at once</text>
+<text x="65" y="112" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">feed · session</text>
+<text x="65" y="125" text-anchor="middle" style="font-family:var(--mono);font-size:9px" fill="var(--soft)">notifs · sidebar · me</text>
+<line x1="132" y1="66" x2="176" y2="60" stroke="var(--k9)" stroke-width="1.2" marker-end="url(#rf1)"/>
+<line x1="132" y1="80" x2="176" y2="78" stroke="var(--k9)" stroke-width="1.2" marker-end="url(#rf1)"/>
+<line x1="132" y1="93" x2="176" y2="96" stroke="var(--k9)" stroke-width="1.2" marker-end="url(#rf1)"/>
+<line x1="132" y1="106" x2="176" y2="114" stroke="var(--k9)" stroke-width="1.2" marker-end="url(#rf1)"/>
+<line x1="132" y1="120" x2="176" y2="132" stroke="var(--k9)" stroke-width="1.2" marker-end="url(#rf1)"/>
+
+<rect x="182" y="50" width="200" height="86" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.6"/>
+<text x="282" y="80" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">5 refresh calls</text>
+<text x="282" y="100" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">each rotates the token</text>
+<text x="282" y="118" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">the others are holding</text>
+<line x1="384" y1="93" x2="428" y2="93" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#rf1)"/>
+
+<rect x="434" y="50" width="200" height="86" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
+<text x="534" y="80" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">1 wins</text>
+<text x="534" y="102" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">4 present a retired token</text>
+<line x1="636" y1="93" x2="680" y2="93" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#rf1)"/>
+
+<rect x="686" y="50" width="214" height="86" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
+<text x="793" y="86" text-anchor="middle" style="font-family:var(--ui);font-size:12px;font-weight:700" fill="var(--k9)">logged out</text>
+<text x="793" y="108" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">by the mechanism meant to</text>
+<text x="793" y="122" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">keep them logged in</text>
+
+<text x="0" y="182" style="font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em" fill="var(--accent)">WITH THE refreshPromise SINGLETON</text>
+<rect x="0" y="192" width="130" height="86" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="65" y="222" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">5 queries</text>
+<text x="65" y="238" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--ink)">all 401 at once</text>
+<text x="65" y="258" text-anchor="middle" style="font-family:var(--ui);font-size:9.5px" fill="var(--faint)">identical situation</text>
+<line x1="132" y1="208" x2="176" y2="228" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rf2)"/>
+<line x1="132" y1="222" x2="176" y2="232" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rf2)"/>
+<line x1="132" y1="235" x2="176" y2="235" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rf2)"/>
+<line x1="132" y1="248" x2="176" y2="238" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rf2)"/>
+<line x1="132" y1="262" x2="176" y2="242" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#rf2)"/>
+
+<rect x="182" y="192" width="200" height="86" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="282" y="222" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">1 refresh call</text>
+<text x="282" y="242" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px" fill="var(--soft)">refreshPromise ??= …</text>
+<text x="282" y="260" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">four await the same promise</text>
+<line x1="384" y1="235" x2="428" y2="235" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#rf2)"/>
+
+<rect x="434" y="192" width="200" height="86" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="534" y="228" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">1 rotation</text>
+<text x="534" y="250" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">all 5 retry</text>
+<line x1="636" y1="235" x2="680" y2="235" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#rf2)"/>
+
+<rect x="686" y="192" width="214" height="86" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="793" y="228" text-anchor="middle" style="font-family:var(--ui);font-size:12px;font-weight:700" fill="var(--accent)">still logged in</text>
+<text x="793" y="252" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">and never noticed</text>
+
+<text x="0" y="308" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Five lines separate the two rows. <tspan font-weight="600" fill="var(--ink)">Understanding this piece is worth more than the rest of the file put together</tspan> — and it only fixes one tab; multi-tab needs S14.</text>
+</svg><figcaption>The top row is not a rare race. Five simultaneous queries on a page load is the <em>normal</em> case, so without the singleton this fires on essentially every visit after the access token expires. <b>It is also the exact shape of the server-side race in <a href="14.fix-refresh-token-rotation-race.html">S14</a></b> — same cause, different scope: this fixes one tab, that one fixes several.</figcaption></figure>
+
+<div class="cw"><span class="lg">ts · the response interceptor</span><pre><code>apiClient.interceptors.response.use(
+  (response) =&gt; response,
+  <i class="k">async</i> (error: AxiosError&lt;ApiEnvelope&lt;unknown&gt;&gt;) =&gt; {
+    <i class="k">const</i> config = error.config <i class="k">as</i> (<i class="k">typeof</i> error.config &amp; { _retried?: boolean }) | <i class="k">undefined</i>;
+    <i class="k">const</i> status = error.response?.status;
+
+    <i class="k">const</i> isRefreshCall = config?.url?.includes(<i class="s">"/users/refresh-token"</i>);
+    <i class="k">if</i> (status === <i class="n">401</i> &amp;&amp; config &amp;&amp; <i class="ok">!config._retried</i> &amp;&amp; <i class="ok">!isRefreshCall</i>) {
+      config._retried = <i class="k">true</i>;
+      <i class="k">try</i> {
+        <i class="k">await</i> refreshSession();
+        <i class="k">return</i> apiClient.request(config);
+      } <i class="k">catch</i> {
+        window.dispatchEvent(<i class="k">new</i> CustomEvent(<i class="s">"auth:expired"</i>));
+      }
+    }
+
+    <i class="k">throw new</i> ApiError(
+      error.response?.data?.message ?? error.message ?? <i class="s">"REQUEST FAILED"</i>,
+      status ?? <i class="n">0</i>,
+      (error.response?.data <i class="k">as</i> { errors?: unknown } | <i class="k">undefined</i>)?.errors
+    );
+  }
+);
+
+<i class="c">/** Unwrap the server envelope. Every hook uses this instead of reaching into `.data.data`. */</i>
+<i class="k">export const</i> unwrap = <i class="k">async</i> &lt;T&gt;(promise: Promise&lt;{ data: ApiEnvelope&lt;T&gt; }&gt;): Promise&lt;T&gt; =&gt;
+  (<i class="k">await</i> promise).data.data;</code></pre></div>
+
+<h3>Hooks become three lines</h3>
+
+<div class="cw"><span class="lg">ts · before → after</span><pre><code><i class="c">// before — useChangeUserPassword.ts, 40 lines</i>
+<i class="k">const</i> changePassword = <i class="k">async</i> (updatedCredentials: CredentialsType) =&gt; {
+  <i class="k">try</i> {
+    <i class="k">const</i> { data } = <i class="k">await</i> axios.post&lt;ApiResponse&gt;(
+      <i class="s">`${URL}/users/change-password`</i>, updatedCredentials, { withCredentials: <i class="k">true</i> }
+    );
+    <i class="k">return</i> data;
+  } <i class="k">catch</i> (error) {
+    <i class="k">throw new</i> Error(<i class="bad">`PASSWORD CHANGING REQUEST FAILED: ${error}`</i>);
+  }
+};
+
+<i class="c">// after</i>
+<i class="k">const</i> useChangeUserPassword = () =&gt;
+  useMutation({
+    mutationKey: userKeys.changePassword,
+    mutationFn: (credentials: CredentialsType) =&gt;
+      unwrap&lt;boolean&gt;(apiClient.post(<i class="s">"/users/change-password"</i>, credentials)),
+  });</code></pre></div>
+
+<p>The server's actual error message now reaches the UI, because <code>ApiError.message</code> comes from <code>error.response.data.message</code>.</p>
+
+<p>For <code>FormData</code> uploads, drop the JSON content type so the browser sets the multipart boundary:</p>
+
+<div class="cw"><span class="lg">ts</span><pre><code>mutationFn: (formData: FormData) =&gt;
+  unwrap&lt;{ video: Video }&gt;(
+    apiClient.post(<i class="s">"/videos"</i>, formData, { headers: { <i class="s">"Content-Type"</i>: <i class="k">undefined</i> } })
+  ),</code></pre></div>
+
+<h3>Query key factory</h3>
+
+<p>While consolidating, replace the ad-hoc key strings. <code>AuthContextProvider</code> currently invalidates <code>["feed", 30]</code> — a literal that must match whatever <code>useFetchFeed</code> used, with nothing enforcing it.</p>
+
+<div class="cw"><span class="lg">ts · client/src/lib/queryKeys.ts</span><pre><code><i class="k">export const</i> authKeys = { session: [<i class="s">"session"</i>] <i class="k">as const</i> };
+
+<i class="k">export const</i> feedKeys = {
+  all: [<i class="s">"feed"</i>] <i class="k">as const</i>,
+  page: (limit: number) =&gt; [...feedKeys.all, limit] <i class="k">as const</i>,
+};
+
+<i class="k">export const</i> videoKeys = {
+  all: [<i class="s">"videos"</i>] <i class="k">as const</i>,
+  detail: (id: string) =&gt; [...videoKeys.all, id] <i class="k">as const</i>,
+  byUser: (userId: string, page: number) =&gt; [...videoKeys.all, <i class="s">"user"</i>, userId, page] <i class="k">as const</i>,
+};</code></pre></div>
+
+<p><code>invalidateQueries({ queryKey: feedKeys.all })</code> now invalidates every feed page regardless of limit — which is what the current code is trying to do and does not.</p>
+
+<h2>Migration</h2>
+
+<p>Incremental and safe, since <code>apiClient</code> and the old hooks coexist.</p>
+
+<ol>
+<li>Add <span class="src">apiClient.ts</span> and <span class="src">queryKeys.ts</span>.</li>
+<li>Convert the auth hooks first: <code>useLogin</code>, <code>useLogout</code>, <code>useRefreshUser</code>/<code>useSession</code>, <code>useUserRegister</code>. These are where the 401 interceptor matters most.</li>
+<li>Convert the remaining axios hooks (~20) — nearly find-and-replace.</li>
+<li>Convert the fetch hooks (~40).</li>
+<li>Delete <code>const URL = env.VITE_SERVER_URL;</code> from every hook file.</li>
+</ol>
+
+<div class="cw"><span class="lg">bash</span><pre><code>cd client
+grep -rln <i class="s">"env.VITE_SERVER_URL"</i> src/hooks/ | wc -l    <i class="c"># progress metric</i></code></pre></div>
+
+<h2>Interaction with other documents</h2>
+
+<ul>
+<li><strong>Prerequisite for</strong> <a href="../vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a>. Adding the CSRF header in sixty places by hand is the failure mode to avoid.</li>
+<li><strong>Pairs with</strong> <a href="04.unify-auth-session-model.html">S04</a>. The 401 interceptor is what allows session bootstrap to move from <code>/refresh-token</code> to <code>/users/me</code>.</li>
+<li><strong>Partially subsumes</strong> <a href="14.fix-refresh-token-rotation-race.html">S14</a>. The <code>refreshPromise</code> singleton fixes the <em>client-side</em> race. The server-side grace window in that document handles multi-tab, which one instance cannot.</li>
+<li><a href="05.optional-auth-middleware.html">S05</a> removes <code>?userId=</code> from every hook. Doing that during this conversion is one pass instead of two.</li>
+<li><a href="16.consistent-response-envelope.html">S16</a> defines <code>ApiEnvelope&lt;T&gt;</code>. The <code>unwrap</code> helper assumes the server is consistent about it, and several endpoints currently are not.</li>
+</ul>
+
+</div>
+
+<nav class="chain">
+<a href="05.optional-auth-middleware.html"><span class="d">Previous</span><span class="t">S05 · optionalAuth replaces the ?userId= pattern</span></a>
+<a class="nx" href="07.database-indexes-and-unique-constraints.html"><span class="d">Next</span><span class="t">S07 · Indexes and unique constraints</span></a>
+</nav>
+</div></body></html>
