@@ -1,681 +1,75 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Priority Ranking</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<title>Topic ranking</title>
 <style>
-:root{--ground:#ECEFF3;--surface:#FFF;--surface2:#F4F6F9;--sunk:#E4E9EF;
---ink:#0E151C;--soft:#46545F;--faint:#74828D;--rule:#D2D9E1;--rule2:#E3E8ED;
---accent:#2D5BD1;--wash:#DEE7FB;--k9:#B32218;--k7:#BE5F09;--k5:#85680B;--k3:#4C6070;
---w9:#F8E3E0;--w7:#FAECDC;--w5:#F5F0DA;--w3:#E7ECF0;--code:#F2F5F8;--codeink:#16232E;
---sh:0 1px 2px rgba(14,21,28,.06),0 8px 24px -12px rgba(14,21,28,.20);
---disp:"Archivo",'Helvetica Neue',Arial,sans-serif;
---body:"Literata",Georgia,'Times New Roman',serif;
---ui:"Archivo",system-ui,-apple-system,'Segoe UI',sans-serif;
---mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
---ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
---ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
---accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
---w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
---sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}}
-:root[data-theme="dark"]{--ground:#0B1116;--surface:#121A21;--surface2:#17212A;--sunk:#0D151A;
---ink:#E2E8EE;--soft:#9AA9B5;--faint:#6F7F8B;--rule:#22323D;--rule2:#1A2831;
---accent:#6E9BFF;--wash:#152540;--k9:#FF7A6D;--k7:#E8943C;--k5:#D6BA48;--k3:#9AAEBC;
---w9:#331A17;--w7:#302214;--w5:#2B2713;--w3:#1A262E;--code:#0E1820;--codeink:#D7E2EA;
---sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
-font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
-.wrap{max-width:960px;margin:0 auto;padding:0 clamp(20px,5vw,56px) 90px}
-.top{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule);
-font-family:var(--ui);font-size:12px;flex-wrap:wrap}
-.top a{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent}
-.top a:hover{color:var(--accent);border-bottom-color:var(--accent)}
-.top .sep{color:var(--faint)}
-.mast{padding:44px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:30px}
-.eb{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
-color:var(--faint);margin:0 0 14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.eb i{width:3px;height:3px;border-radius:50%;background:currentColor;font-style:normal;flex:none}
-h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,3.9vw,42px);line-height:1.08;
-letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:24ch}
-.spec{display:grid;border:1px solid var(--rule);border-radius:3px;background:var(--surface);
-box-shadow:var(--sh);margin:0 0 36px;overflow:hidden}
-@media(min-width:700px){.spec{grid-template-columns:auto 1fr}}
-.gb{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;
-justify-content:center;background:var(--surface2)}
-@media(min-width:700px){.gb{border-bottom:0;border-right:1px solid var(--rule)}}
-.spec dl{margin:0;display:grid;min-width:0}
-.spec .r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:10px 20px;
-border-bottom:1px solid var(--rule2);align-items:baseline}
-.spec .r:last-child{border-bottom:0}
-.spec dt{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.13em;
-text-transform:uppercase;color:var(--faint);margin:0}
-.spec dd{margin:0;font-family:var(--ui);font-size:13px;line-height:1.55;min-width:0;word-break:break-word}
-.gn{font-family:var(--disp);font-weight:700;font-size:29px;fill:currentColor;font-variant-numeric:tabular-nums}
-.gd{font-family:var(--ui);font-size:11px;fill:var(--faint)}
-.gl{font-family:var(--ui);font-size:9px;font-weight:600;letter-spacing:.14em;fill:var(--faint);text-transform:uppercase}
-.prose{max-width:71ch}.prose>*{max-width:71ch}
-h2{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:54px 0 4px;
-padding-top:22px;border-top:1px solid var(--rule);text-wrap:balance;max-width:34ch;letter-spacing:-.01em}
-h2:first-child{margin-top:8px;border-top:0;padding-top:0}
-h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:36px 0 2px;max-width:46ch;text-wrap:balance}
-h4{font-family:var(--ui);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin:26px 0 0;color:var(--soft)}
-p{margin:14px 0}
-a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
-a:hover{background:var(--wash);border-bottom-color:var(--accent)}
-.src{font-family:var(--mono);font-variant-ligatures:none;font-size:.84em;color:var(--soft);background:var(--sunk);
-padding:.1em .32em;border-radius:2px;border:1px solid var(--rule2)}
-strong{font-weight:600}em{font-style:italic}
-ul,ol{margin:14px 0;padding-left:1.3em}li{margin:7px 0}li::marker{color:var(--faint)}
-li>.cw{margin:10px 0}
-blockquote{margin:24px 0;padding:15px 20px;background:var(--wash);border-left:3px solid var(--accent);
-border-radius:0 3px 3px 0;font-size:16px}
-blockquote p:first-child{margin-top:0}blockquote p:last-child{margin-bottom:0}
-hr{border:0;border-top:1px solid var(--rule);margin:42px 0}
-code{font-family:var(--mono);font-variant-ligatures:none;font-size:.845em;background:var(--sunk);padding:.11em .33em;
-border-radius:2px;border:1px solid var(--rule2);color:var(--codeink)}
-.cw{margin:22px 0;max-width:none}
-.cw .lg{font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-color:var(--faint);background:var(--surface2);border:1px solid var(--rule);border-bottom:0;
-border-radius:3px 3px 0 0;padding:5px 13px;display:block}
-pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:0 0 3px 3px;overflow-x:auto}
-pre code{display:block;padding:15px 17px;background:none;border:0;font-size:12.6px;line-height:1.62;
-white-space:pre;color:var(--codeink);border-radius:0}
-pre i{font-style:normal}
-pre .k{color:var(--accent);font-weight:600}pre .s{color:var(--k7)}
-pre .c{color:var(--faint);font-style:italic}pre .n{color:var(--k5)}
-pre .bad{color:var(--k9);font-weight:600}pre .ok{color:#0F7A5A;font-weight:600}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) pre .ok{color:#4FD6A4}}
-:root[data-theme="dark"] pre .ok{color:#4FD6A4}
-.tw{overflow-x:auto;margin:24px 0;max-width:none;border:1px solid var(--rule);border-radius:3px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-family:var(--ui);font-size:13.2px}
-th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
-th{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
-background:var(--surface2);white-space:nowrap;border-bottom:1px solid var(--rule)}
-tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--surface2)}
-td code{font-size:11.8px}
-.rk{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
-.c9{color:var(--k9)}.c7{color:var(--k7)}.c5{color:var(--k5)}.c3{color:var(--k3)}
-figure{margin:34px 0;max-width:none}
-figure svg{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--rule);
-border-radius:3px;padding:16px;box-shadow:var(--sh)}
-figcaption{font-family:var(--ui);font-size:13px;line-height:1.58;color:var(--soft);margin-top:11px;
-padding-left:14px;border-left:2px solid var(--accent);max-width:66ch}
-figcaption b{color:var(--ink);font-weight:600}figcaption code{font-size:12px}
-.deep{border:1px solid var(--rule);border-left:3px solid var(--k5);border-radius:0 3px 3px 0;
-background:var(--surface);padding:18px 22px;margin:30px 0;max-width:none;box-shadow:var(--sh)}
-.deep>.t{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
-color:var(--k5);display:block;margin-bottom:10px}
-.deep p{margin:11px 0;font-size:16px}.deep p:first-of-type{margin-top:0}.deep p:last-child{margin-bottom:0}
-.deep ul,.deep ol{font-size:16px}
-.chain{display:grid;gap:12px;margin-top:60px;padding-top:24px;border-top:1px solid var(--rule);max-width:none}
-@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
-.chain a{display:block;padding:14px 17px;border:1px solid var(--rule);border-radius:3px;
-background:var(--surface);color:var(--ink);border-bottom:1px solid var(--rule)}
-.chain a:hover{border-color:var(--accent);background:var(--surface2)}
-.chain .d{font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
-color:var(--faint);display:block;margin-bottom:5px}
-.chain .t{font-family:var(--ui);font-size:14px;line-height:1.4;font-weight:500;display:block}
-.chain .nx{text-align:right}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
-@media print{.top,.chain{display:none}}
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{max-width:900px;margin:0 auto;padding:24px 16px;line-height:1.4}
+h1{font-size:24px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #8885}
+th{font-weight:600}
+th:first-child,td:first-child{width:3ch;font-variant-numeric:tabular-nums;color:light-dark(#555,#aaa)}
+td:last-child{min-width:100px}
+a{color:light-dark(#2454b8,#9cbbff);text-underline-offset:3px;display:inline-block;padding:3px 2px}
+a:visited{color:light-dark(#75429c,#c8a0e8)}
+a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+code{font-size:.95em;overflow-wrap:anywhere}
+@media(max-width:480px){th,td{padding:7px 4px}td:last-child{min-width:65px}}
 </style>
-</head><body><div class="wrap">
-<nav class="top"><a href="index.html">Report</a><span class="sep">/</span><span>Priority ranking</span></nav>
-
-<header class="mast">
-<p class="eb"><span>Priority ranking</span><i></i><span>Produced 10 August 2026</span><i></i><span>Branch fix/2026 @ cc4d9df</span></p>
-<h1>The order to actually fix things — and the receipt showing the audit was checked first.</h1>
-</header>
-
-<div class="spec">
-<div class="gb"><svg viewBox="0 0 130 96" width="130" height="96" role="img" aria-label="39 of 42 documents verified accurate as written, 2 imprecise, 1 partly wrong" style="color:var(--accent)">
-<text class="gl" x="6" y="12">Verified</text><text class="gn" x="6" y="44">39</text><text class="gd" x="46" y="44">/ 42</text>
-<rect x="6" y="60" width="7" height="24" rx="1" fill="var(--accent)"/><rect x="18" y="60" width="7" height="24" rx="1" fill="var(--accent)"/>
-<rect x="30" y="60" width="7" height="24" rx="1" fill="var(--accent)"/><rect x="42" y="60" width="7" height="24" rx="1" fill="var(--accent)"/>
-<rect x="54" y="60" width="7" height="24" rx="1" fill="var(--accent)"/><rect x="66" y="60" width="7" height="24" rx="1" fill="var(--accent)"/>
-<rect x="78" y="60" width="7" height="24" rx="1" fill="var(--accent)"/><rect x="90" y="60" width="7" height="24" rx="1" fill="var(--accent)"/>
-<rect x="102" y="66" width="7" height="12" rx="1" fill="var(--k5)"/><rect x="114" y="66" width="7" height="12" rx="1" fill="var(--k9)"/>
-<text class="gl" x="6" y="92">accurate as written</text></svg></div>
-<dl>
-<div class="r"><dt>Supersedes</dt><dd>The <em>Sequencing</em> section of <a href="index.html">the audit index</a></dd></div>
-<div class="r"><dt>Job 1</dt><dd><strong>Audits the audit.</strong> Every claim was re-checked against the code on disk before it was allowed into the ranking. Three documents were wrong and have been corrected.</dd></div>
-<div class="r"><dt>Job 2</dt><dd><strong>Ranks all 42 items into one ordered work queue</strong> you can execute top to bottom, with the files to touch, the source document, what is being hurt right now, and what must land first.</dd></div>
-</dl>
-</div>
-
-<div class="prose">
-
-<p>Nothing here was taken on trust from the existing reports.</p>
-
-<h2>Section 1. Verification results</h2>
-
-<h3>Method</h3>
-
-<p>Claims were checked in four ways, in descending order of confidence:</p>
-
-<div class="tw"><table><thead><tr><th>Check</th><th>Used for</th></tr></thead><tbody>
-<tr><td><strong>Executed.</strong> Ran the dependency and observed behaviour</td><td>Express query parsing, multer filename handling, body parsing</td></tr>
-<tr><td><strong>Read the file.</strong> Opened the exact line cited</td><td>Every “Location:” header in all 42 documents</td></tr>
-<tr><td><strong>Grepped the tree.</strong> Counted call sites / confirmed absence</td><td>“nothing writes this”, “no rate limiter”, index declarations</td></tr>
-<tr><td><strong>Inspected artefacts.</strong> Looked at data on disk</td><td><span class="src">server/logs/*.log</span>, <span class="src">.gitignore</span>, <code>git ls-files</code></td></tr>
-</tbody></table></div>
-
-<h3>Verdict</h3>
-
-<figure><svg viewBox="0 0 900 210" role="img" aria-label="Of 42 documents checked, 39 were accurate as written, 2 were imprecise and corrected, and 1 was partly wrong and re-ranked from 6 to 5">
-<defs><marker id="vf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--faint)"/></marker></defs>
-<rect x="350" y="16" width="200" height="34" rx="3" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1.2"/>
-<text x="450" y="38" text-anchor="middle" style="font-family:var(--ui);font-size:12.5px;font-weight:600" fill="var(--ink)">42 documents checked</text>
-<line x1="450" y1="50" x2="450" y2="66" stroke="var(--faint)" stroke-width="1.2"/>
-<line x1="150" y1="66" x2="750" y2="66" stroke="var(--faint)" stroke-width="1.2"/>
-<line x1="150" y1="66" x2="150" y2="86" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#vf)"/>
-<line x1="450" y1="66" x2="450" y2="86" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#vf)"/>
-<line x1="750" y1="66" x2="750" y2="86" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#vf)"/>
-
-<rect x="30" y="90" width="240" height="52" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
-<text x="150" y="112" text-anchor="middle" style="font-family:var(--disp);font-size:20px;font-weight:700" fill="var(--accent)">39</text>
-<text x="150" y="132" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--soft)">accurate as written</text>
-<text x="150" y="166" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">ranked as-is</text>
-
-<rect x="330" y="90" width="240" height="52" rx="3" fill="none" stroke="var(--k5)" stroke-width="1.6"/>
-<text x="450" y="112" text-anchor="middle" style="font-family:var(--disp);font-size:20px;font-weight:700" fill="var(--k5)">2</text>
-<text x="450" y="132" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--soft)">imprecise — counts off</text>
-<text x="450" y="166" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">corrected, then ranked as-is</text>
-
-<rect x="630" y="90" width="240" height="52" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
-<text x="750" y="112" text-anchor="middle" style="font-family:var(--disp);font-size:20px;font-weight:700" fill="var(--k9)">1</text>
-<text x="750" y="132" text-anchor="middle" style="font-family:var(--ui);font-size:11px" fill="var(--soft)">partly WRONG — V12</text>
-<text x="750" y="166" text-anchor="middle" style="font-family:var(--ui);font-size:10.5px" fill="var(--k9)">corrected AND re-ranked 6 → 5</text>
-
-<text x="0" y="200" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The mechanism V12 described does not exist on this stack. Every other claim reproduced. This box is the reason the queue below is worth executing without re-checking it yourself.</text>
-</svg><figcaption>An audit that has not been re-tested against the code is a list of plausible claims. <b>One of these forty-two was plausible and wrong</b> — which is roughly the rate you should expect, and exactly why the check was worth running before building a work queue on top of it.</figcaption></figure>
-
-<h3>The one document that was materially wrong</h3>
-
-<p><a href="vulnerabilities/12.nosql-operator-injection.html">Vulnerability 12, NoSQL operator injection</a> opened with:</p>
-
-<blockquote><p>“Express parses <code>?a[$ne]=x</code> into the JavaScript object <code>{ a: { $ne: "x" } }</code>”</p></blockquote>
-
-<p>That is true of Express 4. <strong>This project runs Express 5.1.0</strong>, where the default <code>query parser</code> changed from <code>extended</code> (qs) to <code>simple</code> (Node <code>querystring</code>). Executed against the installed dependency:</p>
-
-<figure><svg viewBox="0 0 900 300" role="img" aria-label="Under Express 4 the bracket syntax became a nested object and the operator reached Mongo; under Express 5 the brackets stay part of a flat key name so no operator is created">
-<defs><marker id="q1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker>
-<marker id="q2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
-
-<text x="0" y="14" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.12em" fill="var(--k9)">WHAT THE DOCUMENT CLAIMED · EXPRESS 4, qs PARSER</text>
-<text x="470" y="14" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.12em" fill="var(--accent)">WHAT ACTUALLY HAPPENS · EXPRESS 5.1.0, simple PARSER</text>
-
-<rect x="0" y="26" width="430" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
-<text x="14" y="47" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">GET /users/check-username?inp[$ne]=zzz</text>
-<line x1="215" y1="60" x2="215" y2="84" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#q1)"/>
-
-<rect x="0" y="88" width="430" height="54" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
-<text x="14" y="108" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">req.query = { inp: { $ne: "zzz" } }</text>
-<text x="14" y="130" style="font-family:var(--ui);font-size:10px" fill="var(--k9)">nested object — the bracket syntax was parsed</text>
-<line x1="215" y1="142" x2="215" y2="166" stroke="var(--k9)" stroke-width="1.4" marker-end="url(#q1)"/>
-
-<rect x="0" y="170" width="430" height="60" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
-<text x="14" y="192" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">User.exists({ username: { $ne: "zzz" } })</text>
-<text x="14" y="216" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--k9)">✗ operator reaches Mongo</text>
-
-<rect x="470" y="26" width="430" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
-<text x="484" y="47" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">GET /users/check-username?inp[$ne]=zzz</text>
-<line x1="685" y1="60" x2="685" y2="84" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#q2)"/>
-
-<rect x="470" y="88" width="430" height="54" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
-<text x="484" y="108" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">req.query = { "inp[$ne]": "zzz" }</text>
-<text x="484" y="130" style="font-family:var(--ui);font-size:10px" fill="var(--accent)">FLAT — bracket text is part of the key name</text>
-<line x1="685" y1="142" x2="685" y2="166" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#q2)"/>
-
-<rect x="470" y="170" width="430" height="60" rx="3" fill="var(--wash)" stroke="var(--accent)" stroke-width="1.8"/>
-<text x="484" y="192" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">inp === undefined  →  handler 404s</text>
-<text x="484" y="216" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--accent)">✓ no operator, no injection</text>
-
-<text x="0" y="260" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">One minor-version default changed, and a whole attack vector stopped existing. The query-string case in that document is void — <tspan font-weight="600" fill="var(--ink)">but the body cases are not.</tspan></text>
-<text x="0" y="280" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">Rank moved 6 → 5: one of four cases void, remainder body-only.</text>
-</svg><figcaption>Worth sitting with as a lesson in its own right: the vulnerability was real in the framework version the write-up assumed, and absent in the version actually installed. <b>Version-pinned behaviour is part of the finding</b>, not background detail — which is why the check was run against <code>node_modules</code> rather than the documentation.</figcaption></figure>
-
-<p>So the query-string vector <strong>does not exist</strong> anywhere in this codebase. Case 1 of that document is void.</p>
-
-<p><strong>What is still real</strong>, retested end to end, both confirmed injecting:</p>
-
-<div class="tw"><table><thead><tr><th>Vector</th><th>Body</th><th>Result</th><th>Why it works</th></tr></thead><tbody>
-<tr><td>JSON</td><td><code>{"email":{"$gt":""},"password":"x"}</code></td><td><code>req.body.email === { $gt: '' }</code> ✅</td><td><code>express.json()</code> passes JSON structure through</td></tr>
-<tr><td>urlencoded</td><td><code>username[$ne]=zzz&amp;password=x</code></td><td><code>req.body.username === { $ne: 'zzz' }</code> ✅</td><td><code>express.urlencoded({ extended: true })</code> uses <code>qs</code>, see <span class="src">app.ts:48</span></td></tr>
-</tbody></table></div>
-
-<p>The injection surface is <strong>request bodies only</strong>. The urlencoded vector is the nastier of the two, because <code>application/x-www-form-urlencoded</code> is a CORS-simple content type, so it composes with the CSRF hole in <a href="vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a> and needs no preflight.</p>
-
-<h3>The two imprecise documents</h3>
-
-<div class="tw"><table><thead><tr><th>Document</th><th>Claimed</th><th>Actual</th><th>Impact on ranking</th></tr></thead><tbody>
-<tr><td><a href="suggestions/17.missing-suspense-boundaries.html">suggestions/17</a></td><td>“18 lazy routes”</td><td><strong>20</strong> (<code>grep -c "lazy(" App.tsx</code>)</td><td>none, and zero <code>Suspense</code> hits confirmed tree-wide, which is the part that matters</td></tr>
-<tr><td><a href="index.html">00.INDEX.md</a> diagram</td><td>“1 index outside the View model”</td><td><strong>4</strong>. <code>User</code> declares <code>username</code> (unique+index), <code>email</code> (unique), <code>fullname</code> (index)</td><td>none. <a href="suggestions/07.database-indexes-and-unique-constraints.html">suggestions/07</a> already states this correctly; only the summary diagram was wrong</td></tr>
-</tbody></table></div>
-
-<p>All three files have been edited in place with a dated correction note.</p>
-
-<h3>Confirmed present in the working tree, not inferred</h3>
-
-<p>These I looked at directly rather than reasoning about:</p>
-
-<ul>
-<li><strong><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a>.</strong> <span class="src">server/logs/http.log</span> contains <code>"password":"justinbeiber"</code>. A real credential, in cleartext, on disk, right now. <span class="src">logs/</span> <em>is</em> gitignored and <code>git ls-files</code> confirms it never reached history.</li>
-<li><strong><a href="vulnerabilities/06.account-deletion-is-a-noop.html">V06</a>.</strong> <span class="src">deleteUser.ts:35</span> is literally <code>if (0) {</code>.</li>
-<li><strong><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a>'s disproved claim is genuinely disproved.</strong> I re-ran the traversal test against the installed multer 2.1.1: uploading with filename <code>../../../pwn.txt</code> yields <code>originalname === "pwn.txt"</code>, written inside the destination directory. Busboy strips path components. The document was right to drop that claim. Do not spend effort on it.</li>
-<li><strong><a href="vulnerabilities/15.smtp-tls-verification-disabled-and-debug-logging.html">V15</a>.</strong> <span class="src">mail.service.ts</span> has <code>rejectUnauthorized: false</code>, <code>checkServerIdentity: () =&gt; undefined</code>, <code>logger: true</code>, <code>debug: true</code>, and <code>grep -rn "mail.service" server/src/</code> returns <strong>zero</strong> importers. Dormant, exactly as described.</li>
-<li><strong><a href="suggestions/19.cloudinary-asset-lifecycle.html">S19</a>.</strong> <span class="src">updateUserAvatar.ts</span> sets <code>.avatar</code> and never <code>.avatarPublicId</code>. The only writer is <span class="src">updateUsersWithPublicId.ts</span>, which is commented out of the router.</li>
-</ul>
-
-<h2>Section 2. How this ranking was built</h2>
-
-<p>The existing sequencing in <a href="index.html">the audit index</a> orders by architectural layer. That is a reasonable way to <em>build</em>, but it is not the fastest way to <em>stop bleeding</em>. This ranking optimises for a different quantity:</p>
-
-<div class="cw"><span class="lg">the formula</span><pre><code>                    risk closed
-   priority  =  ─────────────────────   ,  subject to dependency order
-                   effort spent</code></pre></div>
-
-<p>Plotting all 42 items on those two axes is what produced the queue:</p>
-
-<figure><svg viewBox="0 0 900 340" role="img" aria-label="Four quadrants of exploitability against effort: the do-these-first quadrant holds ten small fixes for live holes, and the defer quadrant holds three large refactors">
-<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Risk closed per unit of effort</text>
-
-<text x="14" y="46" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">EXPLOITABLE</text>
-<text x="14" y="58" style="font-family:var(--ui);font-size:9.5px;font-weight:600;letter-spacing:.1em" fill="var(--faint)">RIGHT NOW</text>
-<line x1="100" y1="40" x2="100" y2="300" stroke="var(--rule)" stroke-width="1.2"/>
-<line x1="100" y1="300" x2="880" y2="300" stroke="var(--rule)" stroke-width="1.2"/>
-<line x1="100" y1="176" x2="880" y2="176" stroke="var(--rule2)" stroke-width="1" stroke-dasharray="4 4"/>
-<line x1="490" y1="40" x2="490" y2="300" stroke="var(--rule2)" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="92" y="106" text-anchor="end" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">high</text>
-<text x="92" y="246" text-anchor="end" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">low</text>
-<text x="180" y="318" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">small</text>
-<text x="800" y="318" text-anchor="middle" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">large</text>
-<text x="490" y="334" text-anchor="middle" style="font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase" fill="var(--faint)">Effort</text>
-
-<rect x="116" y="52" width="356" height="110" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
-<text x="130" y="72" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em" fill="var(--k9)">① DO THESE FIRST</text>
-<text x="130" y="96" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">V02 logs      V04 static     V06 if(0)</text>
-<text x="130" y="116" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">V15 SMTP      V07 history    V11 unpub</text>
-<text x="130" y="136" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">V01 + S01     V20 tweet      S22  S17</text>
-<text x="130" y="154" style="font-family:var(--ui);font-size:9.5px" fill="var(--k9)">live holes, minutes to hours each</text>
-
-<rect x="508" y="52" width="356" height="110" rx="3" fill="none" stroke="var(--k7)" stroke-width="1.5"/>
-<text x="522" y="72" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em" fill="var(--k7)">③ SCHEDULE</text>
-<text x="522" y="96" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">V03 CSRF (needs S06)</text>
-<text x="522" y="116" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">V08 / V09 projections    S02 validation</text>
-<text x="522" y="136" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">S12 transactions         S10 direct uploads</text>
-<text x="522" y="154" style="font-family:var(--ui);font-size:9.5px" fill="var(--k7)">real risk, but they need a foundation first</text>
-
-<rect x="116" y="192" width="356" height="94" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="130" y="212" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em" fill="var(--accent)">② CHEAP, DO IN PASS</text>
-<text x="130" y="236" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">V18 CORS      V19 fields    S15 feed</text>
-<text x="130" y="256" style="font-family:var(--mono);font-size:10.5px" fill="var(--ink)">S22 health    S18 gate      S21 limits</text>
-<text x="130" y="276" style="font-family:var(--ui);font-size:9.5px" fill="var(--accent)">free riders — take them while the file is open</text>
-
-<rect x="508" y="192" width="356" height="94" rx="3" fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="522" y="212" style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em" fill="var(--faint)">④ DEFER / JUDGEMENT</text>
-<text x="522" y="236" style="font-family:var(--mono);font-size:10.5px" fill="var(--soft)">S08 service layer</text>
-<text x="522" y="256" style="font-family:var(--mono);font-size:10.5px" fill="var(--soft)">S13 full test suite      S16 envelope</text>
-<text x="522" y="276" style="font-family:var(--ui);font-size:9.5px" fill="var(--faint)">correct, expensive, and nothing is bleeding</text>
-</svg><figcaption>The audit index sequences by architectural layer, which is how you <em>build</em>. This quadrant sequences by what is leaking, which is how you <em>stop bleeding</em>. Where the two disagree — <a href="vulnerabilities/11.unpublished-videos-readable-by-id.html">V11</a>, <a href="vulnerabilities/20.silent-authorization-failures.html">V20</a>, <a href="suggestions/17.missing-suspense-boundaries.html">S17</a>, <a href="suggestions/22.health-check-should-be-public.html">S22</a> — <b>this document wins</b>, because each has a small standalone fix available today that the later refactor simply subsumes.</figcaption></figure>
-
-<p>Two rules fall out of that plot, and they are where this ranking <strong>disagrees with the audit index</strong>:</p>
-
-<blockquote><p><strong>Rule 1. A 3-line fix for a live bug outranks a 3-day refactor for a latent one.</strong> The index defers V11, V20's <code>updateTweet</code>, S17 and S22 to Phases 4–5 because their <em>durable</em> fixes live inside big refactors. But each has a small, correct, standalone fix available today. Take it now; the refactor later subsumes it.</p></blockquote>
-
-<blockquote><p><strong>Rule 2. Anything that is already leaking real data outranks anything that might.</strong> V02 is not a risk, it is an incident that already happened. It goes first, alone, before everything.</p></blockquote>
-
-<h2>Section 3. The attack chain</h2>
-
-<p>The individual severities undersell the problem. The findings compose. This is the single realistic path from “anonymous stranger” to “full control of any account”, drawn from confirmed findings only:</p>
-
-<figure><svg viewBox="0 0 900 630" role="img" aria-label="An anonymous attacker harvests the full user table, reads whole user documents to find the admin, then takes any of three paths to authenticate, after which all three recovery mechanisms are broken">
-<defs><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
-
-<rect x="350" y="16" width="200" height="38" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="1.8"/>
-<text x="450" y="34" text-anchor="middle" style="font-family:var(--ui);font-size:12px;font-weight:700" fill="var(--k9)">ANONYMOUS</text>
-<text x="450" y="48" text-anchor="middle" style="font-family:var(--ui);font-size:12px;font-weight:700" fill="var(--k9)">ATTACKER</text>
-<line x1="450" y1="54" x2="450" y2="82" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-<text x="462" y="72" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">① <tspan font-family="var(--mono)">GET /api/v1/search/q/a</tspan> — no auth, NO RESULT LIMIT</text>
-
-<rect x="170" y="86" width="560" height="52" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="186" y="108" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Full user table: _id + username + EMAIL</text>
-<text x="186" y="128" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">26 requests (a–z) dumps essentially everything</text>
-<rect x="646" y="96" width="34" height="16" rx="2" fill="var(--k7)"/><text x="663" y="108" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V09</text>
-<rect x="684" y="96" width="34" height="16" rx="2" fill="var(--k7)"/><text x="701" y="108" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V13</text>
-<line x1="450" y1="138" x2="450" y2="166" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-<text x="462" y="156" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">② <tspan font-family="var(--mono)">GET /api/v1/users/profile/&lt;_id&gt;</tspan> — no auth, denylist projection</text>
-
-<rect x="170" y="170" width="560" height="66" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="186" y="192" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Whole user doc: watchHistory, isAdmin, isSuspended</text>
-<text x="186" y="212" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">→ attacker now knows WHICH account is admin</text>
-<rect x="684" y="180" width="34" height="16" rx="2" fill="var(--k7)"/><text x="701" y="192" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V08</text>
-<line x1="450" y1="236" x2="450" y2="252" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="140" y1="252" x2="760" y2="252" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="140" y1="252" x2="140" y2="272" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-<line x1="450" y1="252" x2="450" y2="272" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-<line x1="760" y1="252" x2="760" y2="272" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-
-<rect x="0" y="276" width="280" height="96" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
-<text x="14" y="296" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">③a  if .env ever fails to load</text>
-<text x="14" y="318" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">Sign a token with the</text>
-<text x="14" y="334" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">PUBLIC fallback secret</text>
-<rect x="14" y="344" width="34" height="16" rx="2" fill="var(--k9)"/><text x="31" y="356" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V01</text>
-
-<rect x="310" y="276" width="280" height="96" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
-<text x="324" y="296" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">③b  password spray the list</text>
-<text x="324" y="318" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">No rate limit. No password</text>
-<text x="324" y="334" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">policy. Username oracle.</text>
-<rect x="324" y="344" width="34" height="16" rx="2" fill="var(--k9)"/><text x="341" y="356" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V05</text>
-<rect x="362" y="344" width="34" height="16" rx="2" fill="var(--k7)"/><text x="379" y="356" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V14</text>
-
-<rect x="620" y="276" width="280" height="96" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.3"/>
-<text x="634" y="296" style="font-family:var(--ui);font-size:10px;font-weight:600" fill="var(--k9)">③c  forge from any web page</text>
-<text x="634" y="318" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">SameSite=None + no CSRF +</text>
-<text x="634" y="334" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">urlencoded body accepted</text>
-<rect x="634" y="344" width="34" height="16" rx="2" fill="var(--k9)"/><text x="651" y="356" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V03</text>
-
-<line x1="140" y1="372" x2="140" y2="392" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="450" y1="372" x2="450" y2="392" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="760" y1="372" x2="760" y2="392" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="140" y1="392" x2="760" y2="392" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="450" y1="392" x2="450" y2="414" stroke="var(--k9)" stroke-width="1.8" marker-end="url(#ac)"/>
-
-<rect x="310" y="418" width="280" height="38" rx="3" fill="var(--w9)" stroke="var(--k9)" stroke-width="2"/>
-<text x="450" y="442" text-anchor="middle" style="font-family:var(--ui);font-size:13px;font-weight:700" fill="var(--k9)">AUTHENTICATED AS VICTIM</text>
-
-<line x1="450" y1="456" x2="450" y2="472" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="140" y1="472" x2="760" y2="472" stroke="var(--k9)" stroke-width="1.5"/>
-<line x1="140" y1="472" x2="140" y2="492" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-<line x1="450" y1="472" x2="450" y2="492" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-<line x1="760" y1="472" x2="760" y2="492" stroke="var(--k9)" stroke-width="1.5" marker-end="url(#ac)"/>
-
-<rect x="0" y="496" width="280" height="74" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.5"/>
-<text x="14" y="518" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">Victim CANNOT evict them</text>
-<text x="14" y="534" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">by changing the password</text>
-<rect x="14" y="544" width="34" height="16" rx="2" fill="var(--k7)"/><text x="31" y="556" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V10</text>
-<text x="140" y="588" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.08em" fill="var(--k9)">RECOVERY FAILS</text>
-
-<rect x="310" y="496" width="280" height="74" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.5"/>
-<text x="324" y="518" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">Suspending or deactivating</text>
-<text x="324" y="534" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">does not take effect for 15 min</text>
-<rect x="324" y="544" width="34" height="16" rx="2" fill="var(--k5)"/><text x="341" y="556" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V17</text>
-<text x="450" y="588" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.08em" fill="var(--k9)">MODERATION FAILS</text>
-
-<rect x="620" y="496" width="280" height="74" rx="3" fill="none" stroke="var(--k9)" stroke-width="1.5"/>
-<text x="634" y="518" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">“Delete my account” does</text>
-<text x="634" y="534" style="font-family:var(--ui);font-size:11px" fill="var(--ink)">NOTHING but says it did</text>
-<rect x="634" y="544" width="34" height="16" rx="2" fill="var(--k9)"/><text x="651" y="556" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;font-weight:600" fill="var(--surface)">V06</text>
-<text x="760" y="588" text-anchor="middle" style="font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:.08em" fill="var(--k9)">REMEDY FAILS</text>
-
-<text x="0" y="618" style="font-family:var(--ui);font-size:10.5px" fill="var(--faint)">The cheapest cut is step ①: add <tspan font-family="var(--mono)" font-size="10px">.limit(20)</tspan> and remove <tspan font-family="var(--mono)" font-size="10px">email</tspan> from one file. Ten minutes, and steps ②–③ stop being efficient.</text>
-</svg><figcaption>Read the bottom row carefully. Every one of the three <em>responses</em> to a compromise is currently broken: the user changing their password, you suspending the account, the user deleting the account. <b>That is why V06, V10 and V17 rank higher in this queue than their individual 8/6/5 scores suggest</b> — they are not independent bugs, they are the failure of the entire recovery path.</figcaption></figure>
-
-<p><strong>The cheapest cut in that chain is step ①.</strong> Adding <code>.limit(20)</code> and removing <code>email</code> from one file, <span class="src">searchUserText.controller.ts</span>, costs about ten minutes and removes the bulk-harvest that makes steps ②–③ efficient. That is why it is pulled forward to <strong>P1</strong> here, versus Phase 3 in the audit index.</p>
-<h2>Section 4. The ordered work queue</h2>
-
-<p>Execute top to bottom. Each row is one sitting. <strong>Ref</strong> is the source document; open it before starting. This table is the order, not the instructions.</p>
-
-<p>Effort: <strong>XS</strong> ≈ minutes · <strong>S</strong> ≈ under an hour · <strong>M</strong> ≈ a few hours · <strong>L</strong> ≈ a day or more.</p>
-
-<h3>P0. Contamination and one-liners · do all of this in one sitting</h3>
-
-<p>Nothing here depends on anything. Everything here closes a real, present hole.</p>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Do this</th><th>Ref</th><th>Files to touch</th><th>What is hurt right now</th><th>Effort</th></tr></thead><tbody>
-<tr><td class="rk">1</td><td><strong>Delete the log files.</strong> They contain a working password in cleartext</td><td><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a></td><td><span class="src">server/logs/*.log</span> (delete)</td><td><strong>Live credential exposure.</strong> Verified: <code>"password":"justinbeiber"</code> is in <code>http.log</code> today</td><td class="rk">XS</td></tr>
-<tr><td class="rk">2</td><td>Remove <code>logData.body</code> so it stops refilling</td><td><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a></td><td><span class="src">requestLogger.middleware.ts:18-20</span></td><td>Every login, register and <strong>change-password</strong> body is written to disk. Change-password captures old <em>and</em> new password in one line</td><td class="rk">XS</td></tr>
-<tr><td class="rk">3</td><td>Drop <code>body</code> from the 5xx error log too</td><td><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a></td><td><span class="src">error.middleware.ts:229-237</span></td><td>Same leak, second path. Fixing only #2 leaves this open</td><td class="rk">XS</td></tr>
-<tr><td class="rk">4</td><td><strong>Delete <code>app.use(express.static("public"))</code></strong></td><td><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td><td><span class="src">app.ts:50</span></td><td>Anonymous uploads land in <span class="src">server/public/temp/</span> and are then <strong>fetchable at <code>/temp/&lt;name&gt;</code></strong>, letting attacker HTML/SVG execute on your API origin where the auth cookies live</td><td class="rk">XS</td></tr>
-<tr><td class="rk">5</td><td>Add <code>limits</code> + <code>fileFilter</code> + random filename to multer</td><td><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td><td><span class="src">multer.middleware.ts</span></td><td>Multer defaults are <strong>unlimited</strong>, and it runs <em>before</em> auth on <code>/register</code>. One request writes a 5 GB file to disk. (Path traversal is <strong>not</strong> a concern; retested, multer 2.1.1 strips it)</td><td class="rk">S</td></tr>
-<tr><td class="rk">6</td><td>Add the upload-cleanup middleware</td><td><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td><td>new <span class="src">cleanupUploads.middleware.ts</span>, <span class="src">app.ts</span></td><td>Any request that throws before <code>uploadOnCloudinary</code> orphans the file <strong>permanently</strong>. <code>registerUser</code> throws on line 10 for exactly this input</td><td class="rk">S</td></tr>
-<tr><td class="rk">7</td><td><strong>Delete <code>mail.service.ts</code> and revoke the Gmail App Password</strong></td><td><a href="vulnerabilities/15.smtp-tls-verification-disabled-and-debug-logging.html">V15</a></td><td><span class="src">mail.service.ts</span> (delete), <span class="src">dotenvHelper.ts</span>, <span class="src">.env</span></td><td>Confirmed <strong>zero importers</strong>. Dead code with TLS verification disabled <em>and</em> <code>debug: true</code> printing the <code>AUTH</code> exchange. A Gmail App Password grants full mailbox access</td><td class="rk">XS</td></tr>
-<tr><td class="rk">8</td><td>Stop the contact form reporting validation errors as a mail outage</td><td><a href="vulnerabilities/15.smtp-tls-verification-disabled-and-debug-logging.html">V15</a></td><td><span class="src">contact.controller.ts:31</span></td><td><strong>Live user-facing bug.</strong> The <code>catch</code> swallows its own <code>ApiError(400)</code> and returns “CAN NOT CONNECT TO MAIL SERVER”. Add <code>if (error instanceof ApiError) throw error;</code></td><td class="rk">XS</td></tr>
-<tr><td class="rk">9</td><td>Make the health check public</td><td><a href="suggestions/22.health-check-should-be-public.html">S22</a></td><td><span class="src">healthCheck.route.ts:9-12</span></td><td><code>healthCheckRouter.use(verifyJWT)</code> 401s every uptime probe. Move the guard onto <code>/user</code> only. <em>Free rider, take it while the file is open</em></td><td class="rk">XS</td></tr>
-<tr><td class="rk">10</td><td><strong>Add one <code>&lt;Suspense&gt;</code> around <code>&lt;Routes&gt;</code></strong></td><td><a href="suggestions/17.missing-suspense-boundaries.html">S17</a></td><td><span class="src">App.tsx:66</span></td><td><strong>20</strong> lazy components, <strong>zero</strong> Suspense boundaries anywhere in <span class="src">client/src</span>. Every code-split route is one chunk-load away from an unhandled suspension. Three lines</td><td class="rk">XS</td></tr>
-</tbody></table></div>
-
-<blockquote><p><strong>P0 exit check:</strong> <code>grep -rc password server/logs/</code> returns nothing (no files) · <code>curl -i &lt;api&gt;/temp/anything</code> → 404 · <code>curl -i &lt;api&gt;/api/v1/health</code> → 200 without a cookie · <code>grep -rn "Suspense" client/src</code> → at least one hit.</p></blockquote>
-
-<h3>P1. Foundations · everything below assumes these</h3>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Do this</th><th>Ref</th><th>Files to touch</th><th>What is hurt right now</th><th>Effort</th><th>Needs</th></tr></thead><tbody>
-<tr><td class="rk">11</td><td><strong>Fail-fast validated config, then ROTATE BOTH SECRETS</strong></td><td><a href="suggestions/01.fail-fast-env-config.html">S01</a> → closes <a href="vulnerabilities/01.hardcoded-fallback-jwt-secrets.html">V01</a></td><td>new <span class="src">config/env.ts</span>, delete <span class="src">dotenvHelper.ts</span>, ~20 imports</td><td><code>ACCESS_TOKEN_SECRET || "fallback-access-token-secret"</code> is <strong>in the repo</strong>. If <span class="src">.env</span> ever fails to load — a wrong cwd, a missed dashboard variable, a fresh container — the server boots happily and signs tokens anyone can forge. <strong>Total auth bypass, no victim interaction</strong></td><td class="rk">M</td><td class="rk">—</td></tr>
-<tr><td class="rk">12</td><td>Cut the harvest chain: cap search + drop <code>email</code></td><td><a href="vulnerabilities/09.email-addresses-exposed-on-public-endpoints.html">V09</a> + <a href="vulnerabilities/13.unbounded-pagination-and-unpaginated-search.html">V13</a></td><td><span class="src">searchUserText.controller.ts:24-28</span></td><td><code>GET /search/q/a</code> is unauthenticated, has <strong>no limit anywhere in the file</strong>, and returns every matching user's email. This is step ① of the attack chain. <strong>Pulled forward from Phase 3</strong>. One file, ten minutes</td><td class="rk">S</td><td class="rk">—</td></tr>
-<tr><td class="rk">13</td><td><strong>Security middleware baseline</strong>: <code>trust proxy</code>, helmet, tiered rate limits, CORS hardening</td><td><a href="suggestions/03.security-middleware-baseline.html">S03</a> → closes <a href="vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a>, <a href="vulnerabilities/18.cors-allows-requests-with-no-origin.html">V18</a></td><td><span class="src">app.ts</span>, new <span class="src">rateLimit.middleware.ts</span>, new <span class="src">config/cors.ts</span></td><td><strong>Zero rate limiting anywhere.</strong> Unlimited login attempts against a bcrypt-only defence; unlimited <code>/contact</code> → your inbox and Resend quota; unlimited <code>/register</code> → your Cloudinary bill. <code>trust proxy</code> is a <strong>prerequisite</strong>, not optional — without it every visitor shares one bucket</td><td class="rk">M</td><td class="rk">11</td></tr>
-<tr><td class="rk">14</td><td>Close the username oracle in login</td><td><a href="vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a></td><td><span class="src">loginUser.ts:29-36</span>, <span class="src">useLogin.ts:82-100</span></td><td>404 “USER DOES NOT EXIST” vs 401 “PASSWORD IS INCORRECT” lets an attacker confirm accounts before spraying. Client maps both, so update together</td><td class="rk">S</td><td class="rk">13</td></tr>
-<tr><td class="rk">15</td><td>ESLint + <code>tsc --noEmit</code> on the server, wired to a script</td><td><a href="suggestions/20.remove-dead-code.html">S20</a></td><td>new <span class="src">server/eslint.config.js</span>, <span class="src">package.json</span></td><td><strong>The server has no lint config at all.</strong> <code>no-constant-condition</code> catches <code>if (0)</code>, the exact bug in V06, and stops it recurring</td><td class="rk">S</td><td class="rk">—</td></tr>
-<tr><td class="rk">16</td><td>Write ~20 authz/exposure tests. Let them <strong>fail</strong></td><td><a href="suggestions/13.add-a-test-suite.html">S13</a></td><td>new <span class="src">server/tests/</span>, <span class="src">package.json</span></td><td><code>"test": "echo \"Error: no test specified\" &amp;&amp; exit 1"</code>. These failing tests are the acceptance criteria for every item below. Highest-value first test: <em><code>User.findById(id)</code> is not null after <code>DELETE /delete-user</code></em></td><td class="rk">M</td><td class="rk">15</td></tr>
-</tbody></table></div>
-
-<blockquote><p><strong>P1 exit check:</strong> delete a required var from <span class="src">.env</span> → server <strong>refuses to boot</strong> with a named error · 11 failed logins in 15 min → 429 · <code>npx eslint src</code> flags <span class="src">deleteUser.ts:35</span>.</p></blockquote>
-
-<h3>P2. Auth and identity · the largest single win</h3>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Do this</th><th>Ref</th><th>Files to touch</th><th>What is hurt right now</th><th>Effort</th><th>Needs</th></tr></thead><tbody>
-<tr><td class="rk">17</td><td><strong>One <code>apiClient</code></strong> with interceptors</td><td><a href="suggestions/06.single-http-client-with-interceptors.html">S06</a></td><td>new <span class="src">client/src/lib/apiClient.ts</span>, ~60 hook files</td><td>20 files use axios, 40 use <code>fetch</code>, each redeclaring the base URL and its own error handling. <strong>Must precede CSRF</strong>. Applying a header by hand across 60 call sites is how three of them get forgotten</td><td class="rk">M</td><td class="rk">—</td></tr>
-<tr><td class="rk">18</td><td>Unified session model, cookie-only tokens</td><td><a href="suggestions/04.unify-auth-session-model.html">S04</a> → closes <a href="vulnerabilities/16.tokens-returned-in-response-body.html">V16</a></td><td><span class="src">loginUser.ts:56-71</span>, <span class="src">refreshAccessToken.ts</span>, new <code>GET /users/me</code>, <span class="src">AuthContextProvider.tsx</span></td><td>Login sets httpOnly cookies <strong>and</strong> returns both tokens in the JSON body, handing straight back to JS the thing <code>httpOnly</code> exists to hide. Also: every page load calls <code>POST /refresh-token</code>, which <strong>rotates</strong>, purely to ask “am I logged in?”</td><td class="rk">M</td><td class="rk">17</td></tr>
-<tr><td class="rk">19</td><td><strong>CSRF double-submit, server + client, together</strong></td><td><a href="vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a> + <a href="vulnerabilities/18.cors-allows-requests-with-no-origin.html">V18</a></td><td>new <span class="src">csrf.middleware.ts</span>, <span class="src">app.ts</span>, <span class="src">config/cors.ts</span>, <span class="src">apiClient.ts</span></td><td><code>sameSite: "none"</code> in production with <strong>no CSRF token, no origin check, nothing</strong>. A plain auto-submitting HTML form posts tweets/comments/likes as any logged-in visitor, no JavaScript needed. <strong>#18 makes this worse, so it must ship in the same release.</strong> Remember <code>X-CSRF-Token</code> in <code>allowedHeaders</code> or every write breaks</td><td class="rk">M</td><td class="rk">17, 18</td></tr>
-<tr><td class="rk">20</td><td><strong><code>optionalAuth</code>; delete every <code>?userId=</code></strong></td><td><a href="suggestions/05.optional-auth-middleware.html">S05</a> → closes <a href="vulnerabilities/07.unauthenticated-write-to-any-users-watch-history.html">V07</a></td><td>new <code>optionalAuth</code> in <span class="src">auth.middleware.ts</span>, 9 controllers, 9 client hooks, <span class="src">view.route.ts:10-16</span></td><td><code>POST /users/history/:videoId</code> has <strong>no auth middleware</strong> and takes the target user from the query string. One <code>curl</code>, no account, overwrites any user's watch history. Nine endpoints share the pattern. The inline “optional auth” in <span class="src">view.route.ts</span> only checks the <code>Authorization</code> header — this app uses <strong>cookies</strong>, so it never fires</td><td class="rk">M</td><td class="rk">18</td></tr>
-<tr><td class="rk">21</td><td>Account status + <code>tokenVersion</code> in the auth middleware</td><td><a href="vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a> + <a href="vulnerabilities/10.password-change-does-not-revoke-sessions.html">V10</a></td><td><span class="src">auth.middleware.ts</span>, <span class="src">user.model.ts</span>, <span class="src">changeCurrentPassword.ts:29</span>, <span class="src">constants.ts:24-31</span></td><td><strong>One function, one edit, two findings.</strong> Today: changing your password does not clear <code>refreshToken</code>, so an attacker refreshes weekly and is <em>never</em> evicted. And <code>verifyJWT</code> never reads <code>isSuspended</code>/<code>isDeactivated</code> even though the document is loaded. Also fix the <code>try</code> block — it wraps the DB call, so a Mongo blip returns <strong>401</strong> and logs the user out</td><td class="rk">M</td><td class="rk">18</td></tr>
-<tr><td class="rk">22</td><td>Decide deactivation semantics, then make all three agree</td><td><a href="vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a></td><td><span class="src">loginUser.ts:42-45</span>, <span class="src">refreshAccessToken.ts:46</span>, <span class="src">reactivateUser.ts</span></td><td>Three components, three rules: login <strong>silently reactivates</strong>, refresh <strong>rejects</strong>, and <code>reactivateUser</code> needs a token a deactivated user cannot get, so it is unreachable by the only people it is for. <strong>Your call</strong> (see §7)</td><td class="rk">S</td><td class="rk">21</td></tr>
-<tr><td class="rk">23</td><td>Refresh-token rotation grace window</td><td><a href="suggestions/14.fix-refresh-token-rotation-race.html">S14</a></td><td><span class="src">generateAccessAndRefreshTokens.ts</span>, <span class="src">user.model.ts</span>, <span class="src">refreshAccessToken.ts</span></td><td>Two tabs refreshing at once → one wins, the other's token is now invalid → random logouts. <strong>Gate the grace window on <code>tokenVersion</code></strong> or #21's password-change revocation gets resurrected by it</td><td class="rk">M</td><td class="rk">21</td></tr>
-<tr><td class="rk">24</td><td>Enforce <code>isPublished</code> in <code>getVideoById</code></td><td><a href="vulnerabilities/11.unpublished-videos-readable-by-id.html">V11</a></td><td><span class="src">getVideoById.ts:14</span>, <span class="src">view.controller.ts:20</span>, <span class="src">getUserPlaylists.ts</span></td><td>The UI sells “unpublish” as <em>private</em>. <code>GET /videos/:id</code> applies <strong>no publish filter and no owner check</strong> and is public. The raw Cloudinary <code>videoFile</code> URL comes back to anyone. Every other read path filters correctly. <strong>Pulled forward from Phase 4</strong>: with #20 done this is ~5 lines; return <strong>404, not 403</strong></td><td class="rk">S</td><td class="rk">20</td></tr>
-</tbody></table></div>
-
-<blockquote><p><strong>P2 exit check:</strong> login response body contains <strong>no</strong> <code>accessToken</code>/<code>refreshToken</code> · a form POST from a foreign origin → 403 · <code>curl -X POST '&lt;api&gt;/users/history/&lt;vid&gt;?userId=&lt;other&gt;'</code> → 401 · change password, then the old refresh token → 401 · <code>GET /videos/&lt;unpublished-id&gt;</code> anonymously → 404.</p></blockquote>
-
-<h3>P3. Input and output contracts</h3>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Do this</th><th>Ref</th><th>Files to touch</th><th>What is hurt right now</th><th>Effort</th><th>Needs</th></tr></thead><tbody>
-<tr><td class="rk">25</td><td><strong>Zod validation at every route boundary</strong></td><td><a href="suggestions/02.central-validation-layer.html">S02</a> → closes <a href="vulnerabilities/14.weak-registration-validation.html">V14</a>, <a href="vulnerabilities/12.nosql-operator-injection.html">V12</a>, <a href="suggestions/21.content-length-limits.html">S21</a></td><td>new <span class="src">server/src/schemas/</span>, new <span class="src">validate.middleware.ts</span>, all route files</td><td><span class="src">registerUser.ts:10</span> calls <code>field.trim()</code> <strong>before</strong> checking the field exists → omit <code>fullname</code> and you get a <strong>500</strong> plus an orphaned upload. No password policy anywhere, so <code>"a"</code> is valid. No max length on any text field. And body-based operator injection — the real half of V12 — dies here</td><td class="rk">L</td><td class="rk">13</td></tr>
-<tr><td class="rk">26</td><td><strong>Projections module</strong>: allowlist, never denylist</td><td><a href="vulnerabilities/08.user-object-overexposure.html">V08</a> + <a href="vulnerabilities/09.email-addresses-exposed-on-public-endpoints.html">V09</a></td><td>new <span class="src">constants/projections.ts</span>, <span class="src">fetchUserById.ts:13</span>, <span class="src">homepage.controller.ts:21</span>, <span class="src">getUserChannelProfile.ts:79</span>, <span class="src">auth.middleware.ts</span></td><td><code>.select("-password -refreshToken")</code> is a <strong>denylist</strong>, so every future schema field is public by default. Anonymous <code>GET /users/profile/:id</code> returns <code>email</code>, the full <strong><code>watchHistory</code></strong>, <code>isAdmin</code>, <code>suspensionReason</code>. <code>refreshAccessToken</code> uses <code>.select("-password")</code> only, so it ships the <strong><code>refreshToken</code> hash</strong> to the browser. <strong>Two documents, one fix. Do them in one pass</strong></td><td class="rk">M</td><td class="rk">20</td></tr>
-<tr><td class="rk">27</td><td>Filter deactivated/suspended in <code>fetchUserById</code></td><td><a href="vulnerabilities/08.user-object-overexposure.html">V08</a></td><td><span class="src">fetchUserById.ts</span></td><td>Search, homepage and channel-profile all exclude them; this endpoint does not. So “deactivate my account” does not actually hide you</td><td class="rk">XS</td><td class="rk">26</td></tr>
-<tr><td class="rk">28</td><td>Shared pagination contract, clamped at 100</td><td><a href="suggestions/09.shared-pagination-contract.html">S09</a> → closes rest of <a href="vulnerabilities/13.unbounded-pagination-and-unpaginated-search.html">V13</a></td><td>new <span class="src">utils/pagination.ts</span>, ~10 controllers, client types</td><td>Ten controllers, ten different implementations. <code>?limit=1000000</code> is honoured by feed, liked-content, playlists, watch-history and all three comment endpoints. <code>?page=-5</code> → negative <code>$skip</code> → <strong>unhandled 500</strong>. <code>getSubscribedChannels</code> and <code>getLikedVideos</code> have no pagination at all. Response field names disagree three ways (<code>havePrevPage</code> / <code>hasPrevPage</code> / <code>hasPreviousPage</code>)</td><td class="rk">M</td><td class="rk">25</td></tr>
-<tr><td class="rk">29</td><td>Fix the silent-success writes</td><td><a href="vulnerabilities/20.silent-authorization-failures.html">V20</a></td><td><span class="src">deletePlaylist.ts:17-21</span>, <span class="src">updateTweet.ts:17-35</span>, <span class="src">comment.controller.ts:129-137</span></td><td><code>deleteOne</code> returns <code>{deletedCount: 0}</code>, which is <strong>truthy</strong>, so deleting a playlist you don't own returns 200 “DELETED SUCCESSFULLY”. <code>updateTweet</code> ends in <code>$merge</code>, which always returns <code>[]</code>, so it <strong>always</strong> reports success and <strong>never</strong> returns the tweet — a live client bug. <code>deleteComment</code> uses <code>findOneAndDelete</code> where it needs <code>deleteMany</code>, orphaning every like but one. <strong>Authorization holds in all three. Only the reporting is wrong</strong></td><td class="rk">S</td><td class="rk">—</td></tr>
-<tr><td class="rk">30</td><td>One honest response envelope</td><td><a href="suggestions/16.consistent-response-envelope.html">S16</a></td><td><span class="src">ApiResponse.ts</span>, controllers, client types</td><td><code>new ApiResponse(400, false, "INCORRECT PASSWORD")</code> sets <code>success: false</code> inside a <strong>200</strong> response. Nested <code>data.data</code> in places. Health endpoints stay a documented exception</td><td class="rk">M</td><td class="rk">28</td></tr>
-</tbody></table></div>
-
-<blockquote><p><strong>P3 exit check:</strong> <code>POST /users/register</code> with <code>fullname</code> omitted → <strong>400</strong>, not 500 · <code>?limit=999999</code> → at most 100 rows · anonymous <code>GET /users/profile/:id</code> → no <code>email</code>, no <code>watchHistory</code>, no <code>isAdmin</code> · deleting someone else's playlist → <strong>403/404</strong>.</p></blockquote>
-
-<h3>P4. Data layer</h3>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Do this</th><th>Ref</th><th>Files to touch</th><th>What is hurt right now</th><th>Effort</th><th>Needs</th></tr></thead><tbody>
-<tr><td class="rk">31</td><td>Indexes + unique constraints</td><td><a href="suggestions/07.database-indexes-and-unique-constraints.html">S07</a></td><td>all 7 files in <span class="src">server/src/models/</span>, one dedup migration</td><td>Only <code>User</code> (3) and <code>View</code> declare indexes. <strong><code>Video</code>, <code>Tweet</code>, <code>Comment</code>, <code>Like</code>, <code>Playlist</code>, <code>Subscription</code> declare none</strong>. Every <code>owner</code> lookup and every <code>$sort: {createdAt}</code> is a collection scan, and Mongo aborts in-memory sorts at 100 MB. No unique constraint on <code>Like</code> or <code>Subscription</code>, so double-likes and duplicate subscriptions are only prevented by check-then-write races</td><td class="rk">M</td><td class="rk">—</td></tr>
-<tr><td class="rk">32</td><td>Transactional cascade deletes</td><td><a href="suggestions/12.atomic-cascade-deletes.html">S12</a></td><td>new <code>withTransaction</code> helper, <span class="src">deleteVideo.ts</span>, <span class="src">deleteTweet.ts</span>, <span class="src">comment.controller.ts</span></td><td><code>deleteVideo</code> runs <strong>nine sequential unprotected operations</strong>. Cloudinary deletes happen <em>first</em>, so a crash after them leaves a DB row pointing at deleted media. <strong>Requires a replica set</strong> (see §7)</td><td class="rk">M</td><td class="rk">31</td></tr>
-<tr><td class="rk">33</td><td>Cloudinary asset lifecycle</td><td><a href="suggestions/19.cloudinary-asset-lifecycle.html">S19</a></td><td><span class="src">updateUserAvatar.ts</span>, <span class="src">updateUserCoverImage.ts</span>, <span class="src">registerUser.ts</span>, backfill script</td><td><code>avatarPublicId</code> / <code>CoverImagePublicId</code> are declared and <strong>never written</strong> by any live path. Every avatar change orphans the old asset in Cloudinary forever. <strong>Must land before #34</strong> or the deletion cleanup has nothing to delete</td><td class="rk">S</td><td class="rk">—</td></tr>
-<tr><td class="rk">34</td><td><strong>Make account deletion actually delete</strong></td><td><a href="vulnerabilities/06.account-deletion-is-a-noop.html">V06</a></td><td><span class="src">deleteUser.ts</span>, <span class="src">user.routes.ts:57</span>, <span class="src">useDeleteUser.ts</span></td><td><code>if (0)</code>, confirmed on disk. Returns <strong>200 “USER DELETED FROM THE DATABASE”</strong> having deleted nothing, and does not even clear cookies. Do <strong>not</strong> just remove the <code>if (0)</code>: the code inside calls <code>findOneAndDelete(userId)</code> (needs a <em>filter</em>), every <code>if (!x) throw</code> is dead, and nothing touches Cloudinary or <code>View</code>. Switch <code>POST</code> → <code>DELETE</code>; require password re-entry</td><td class="rk">M</td><td class="rk">32, 33</td></tr>
-<tr><td class="rk">35</td><td>Service layer for the visibility rules</td><td><a href="suggestions/08.service-layer-extraction.html">S08</a></td><td>new <span class="src">server/src/services/</span>, most controllers</td><td>60+ controllers each re-derive the same rules, and the copies have drifted. <code>getPlaylistById</code> filters <code>isPublished</code>, <code>getUserPlaylists</code> does not. <code>findVisibleVideo()</code> in one place makes #24 permanent instead of a patch</td><td class="rk">L</td><td class="rk">24, 28</td></tr>
-</tbody></table></div>
-
-<blockquote><p><strong>P4 exit check:</strong> <code>db.videos.getIndexes()</code> shows an <code>owner</code> index · double-like the same video → duplicate-key error, not two documents · after <code>DELETE /users/delete-user</code>, <code>User.findById(id)</code> is null or anonymised, and their videos are gone from the feed.</p></blockquote>
-
-<h3>P5. Remaining</h3>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Do this</th><th>Ref</th><th>Files to touch</th><th>What is hurt right now</th><th>Effort</th><th>Needs</th></tr></thead><tbody>
-<tr><td class="rk">36</td><td><code>&lt;RequireAuth&gt;</code> instead of the global loading gate</td><td><a href="suggestions/18.client-loading-gate-blocks-public-pages.html">S18</a></td><td><span class="src">App.tsx:61</span></td><td><code>if (loading) return &lt;AppLoadingProgress /&gt;</code> blanks the <strong>whole app</strong>, including public pages and the 404, until the session probe answers. First-time visitors see a spinner for a request that will fail. #18 makes it cheaper (<code>/users/me</code> doesn't rotate)</td><td class="rk">S</td><td class="rk">18</td></tr>
-<tr><td class="rk">37</td><td>Structured logging: redaction, request IDs, levels</td><td><a href="suggestions/11.structured-logging-with-redaction.html">S11</a></td><td><span class="src">logger.service.ts</span>, <span class="src">requestLogger.middleware.ts</span></td><td>P0 stopped the bleeding; this is the durable version. Note file transports only exist under <code>NODE_ENV=production</code>, yet <span class="src">server/logs/</span> is populated — so that ran locally at some point. The guard is not the safety net it looks like</td><td class="rk">M</td><td class="rk">—</td></tr>
-<tr><td class="rk">38</td><td>Deterministic feed</td><td><a href="suggestions/15.deterministic-feed-pagination.html">S15</a></td><td><span class="src">feed.controller.ts:19-22,49-52</span></td><td><code>$sort: { createdAt: Math.random() &lt; .5 ? 1 : -1 }</code>. The sort direction is <strong>re-rolled per request</strong>, so paging through the feed shows duplicates and skips items. Needs a cursor, not a page number</td><td class="rk">M</td><td class="rk">28, 31</td></tr>
-<tr><td class="rk">39</td><td>Remove the dead privilege fields</td><td><a href="vulnerabilities/19.dead-privilege-fields.html">V19</a></td><td><span class="src">user.model.ts:48-53</span>, <span class="src">ModelTypes.ts</span>, one mongosh <code>$unset</code></td><td><code>isAdmin</code> is written by nothing and read by nothing, confirmed with one grep hit. It advertises which account to target. <strong>Keep <code>isSuspended</code> and <code>isDeactivated</code></strong>. #21 and five existing call sites depend on them</td><td class="rk">S</td><td class="rk">26</td></tr>
-<tr><td class="rk">40</td><td>Delete the rest of the dead code</td><td><a href="suggestions/20.remove-dead-code.html">S20</a></td><td><span class="src">makingURLsecure.ts</span>, <span class="src">updateUsersWithPublicId.ts</span>, <span class="src">Test.tsx</span> + its route</td><td><code>makingURLsecure</code> is an unrouted migration that <strong>never sends a response</strong>. Wire it up and the request hangs until timeout. Both belong in <span class="src">scripts/</span>, not <span class="src">controllers/</span></td><td class="rk">S</td><td class="rk">15</td></tr>
-<tr><td class="rk">41</td><td>Direct-to-Cloudinary signed uploads</td><td><a href="suggestions/10.direct-to-cloudinary-uploads.html">S10</a></td><td>new signing endpoint, <span class="src">VideoUploadForm.tsx</span>, <span class="src">ChangeProfileImage.tsx</span>, delete <span class="src">multer.middleware.ts</span></td><td>Largest change here. <strong>Supersedes #5 and #6 entirely</strong>. Do not keep both; validation moves into the signed params. Removes the whole upload-vulnerability class rather than bounding it. Judgement call (§7)</td><td class="rk">L</td><td class="rk">25</td></tr>
-<tr><td class="rk">42</td><td>Namespace channel pages under <code>/c/:username</code></td><td><a href="vulnerabilities/12.nosql-operator-injection.html">V12</a></td><td><span class="src">App.tsx:94</span>, <span class="src">homepage.route.ts</span>, client links</td><td><code>&lt;Route path="/:username"&gt;</code> at the router root means any username shadows an app route: <code>settings</code>, <code>history</code>, <code>search</code>. A reserved-word list works but must be hand-synced with <span class="src">App.tsx</span> forever. <strong>Cheap now, expensive after launch</strong></td><td class="rk">M</td><td class="rk">25</td></tr>
-</tbody></table></div>
-
-<h2>Section 5. Dependency graph</h2>
-
-<p>The only hard ordering constraints. Anything unconnected can be done whenever.</p>
-
-<div class="cw"><span class="lg">ordering constraints</span><pre><code>   P0 ─────────────────────────────────────────────────────────────►  (no deps at all)
-   1..10   logs · static · multer · SMTP · health · Suspense
-
-
-   11  fail-fast config ──┬──► 13  middleware baseline ──► 14  login oracle
-   (rotate secrets)       │
-                          └──► (everything server-side, transitively)
-
-   12  cap search  ────────────────────────────────────────────────►  (standalone)
-
-   15  eslint ──► 16  failing tests ──────────────────────────────►  (acceptance gate)
-
-   17  apiClient ──┬──► 18  session model ──┬──► 19  CSRF  ◄── 13
-                   │         │              │        ▲
-                   └─────────┘              │        └── (CORS allowedHeaders)
-                                            │
-                                            ├──► 20  optionalAuth ──► 24  isPublished
-                                            │              │
-                                            │              └────────► 26  projections
-                                            │
-                                            └──► 21  status + tokenVersion ──┬──► 22  deactivation
-                                                                             └──► 23  rotation race
-
-   13 ──► 25  zod validation ──┬──► 28  pagination ──► 30  envelope
-                               ├──► 41  direct uploads
-                               └──► 42  /c/:username
-
-   26 ──► 27  filter deactivated
-   26 ──► 39  remove dead fields
-
-   31  indexes ──► 32  transactions ──┐
-   33  cloudinary IDs ────────────────┼──► 34  REAL DELETION
-                                      │
-   24 + 28 ──► 35  service layer ─────┘
-
-   29  silent writes ─────────────────────────────────────────────►  (standalone)</code></pre></div>
-
-<figure><svg viewBox="0 0 900 215" role="img" aria-label="Three dependency edges that cause real damage when reversed: apiClient before CSRF, cookie-only tokens shipped with CSRF in the same release, and Cloudinary public IDs before real deletion">
-<defs><marker id="de" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--k9)"/></marker></defs>
-<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Three edges that are easy to get wrong — and will bite you</text>
-
-<rect x="0" y="26" width="290" height="164" rx="3" fill="var(--surface2)" stroke="var(--k9)" stroke-width="1.4"/>
-<rect x="24" y="46" width="48" height="26" rx="3" fill="var(--surface)" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="48" y="64" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:600" fill="var(--k9)">17</text>
-<line x1="78" y1="59" x2="106" y2="59" stroke="var(--k9)" stroke-width="1.6" marker-end="url(#de)"/>
-<rect x="112" y="46" width="48" height="26" rx="3" fill="var(--surface)" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="136" y="64" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:600" fill="var(--k9)">19</text>
-<text x="176" y="64" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">apiClient</text>
-<text x="176" y="76" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">before CSRF</text>
-<text x="24" y="108" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Ship CSRF first and you</text>
-<text x="24" y="126" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">hand-edit 60 call sites.</text>
-<text x="24" y="152" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">Three will be missed, and those</text>
-<text x="24" y="168" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">three routes break in production.</text>
-
-<rect x="305" y="26" width="290" height="164" rx="3" fill="var(--surface2)" stroke="var(--k9)" stroke-width="1.4"/>
-<rect x="329" y="46" width="48" height="26" rx="3" fill="var(--surface)" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="353" y="64" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:600" fill="var(--k9)">18</text>
-<line x1="383" y1="59" x2="411" y2="59" stroke="var(--k9)" stroke-width="1.6" marker-end="url(#de)"/>
-<rect x="417" y="46" width="48" height="26" rx="3" fill="var(--surface)" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="441" y="64" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:600" fill="var(--k9)">19</text>
-<text x="481" y="64" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">same release,</text>
-<text x="481" y="76" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">not sequential</text>
-<text x="329" y="108" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Cookie-only tokens without</text>
-<text x="329" y="126" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">CSRF is a net regression.</text>
-<text x="329" y="152" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">The cookie becomes the sole</text>
-<text x="329" y="168" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">credential — and it is sent for you.</text>
-
-<rect x="610" y="26" width="290" height="164" rx="3" fill="var(--surface2)" stroke="var(--k9)" stroke-width="1.4"/>
-<rect x="634" y="46" width="48" height="26" rx="3" fill="var(--surface)" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="658" y="64" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:600" fill="var(--k9)">33</text>
-<line x1="688" y1="59" x2="716" y2="59" stroke="var(--k9)" stroke-width="1.6" marker-end="url(#de)"/>
-<rect x="722" y="46" width="48" height="26" rx="3" fill="var(--surface)" stroke="var(--k9)" stroke-width="1.4"/>
-<text x="746" y="64" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:600" fill="var(--k9)">34</text>
-<text x="786" y="64" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">publicIds before</text>
-<text x="786" y="76" style="font-family:var(--ui);font-size:10px" fill="var(--soft)">real deletion</text>
-<text x="634" y="108" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">Delete for real before the IDs</text>
-<text x="634" y="126" style="font-family:var(--ui);font-size:11.5px;font-weight:600" fill="var(--ink)">are written, and cleanup no-ops.</text>
-<text x="634" y="152" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">Nothing errors. You will believe</text>
-<text x="634" y="168" style="font-family:var(--ui);font-size:10.5px" fill="var(--soft)">it worked. The assets stay forever.</text>
-</svg><figcaption>Each of these is one arrow in the graph above, and each fails <em>silently</em> when reversed — no error, no test failure, just a wrong outcome you find out about later. <b>They are worth checking off by hand before each of those three releases.</b></figcaption></figure>
-
-<h2>Section 6. Risk burn-down</h2>
-
-<p>Roughly what each phase buys, weighting confirmed-exploitable findings by blast radius:</p>
-
-<figure><svg viewBox="0 0 900 300" role="img" aria-label="Open risk falls from 100 today to 78 after P0, 46 after P1, 22 after P2, 9 after P3, 4 after P4 and 1 after P5, with more than half the drop coming from the first two phases">
-<text x="0" y="14" style="font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase" fill="var(--faint)">Open risk remaining, weighted by blast radius</text>
-
-<text x="72" y="46" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">today</text>
-<rect x="80" y="32" width="700" height="20" rx="2" fill="var(--k9)"/>
-<text x="790" y="46" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k9)">100</text>
-
-<text x="72" y="80" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">after P0</text>
-<rect x="80" y="66" width="546" height="20" rx="2" fill="var(--k9)"/>
-<text x="636" y="80" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k9)">78</text>
-<text x="668" y="80" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">10 items, one sitting — live credential, public upload dir, dead TLS</text>
-
-<text x="72" y="114" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">after P1</text>
-<rect x="80" y="100" width="322" height="20" rx="2" fill="var(--k7)"/>
-<text x="412" y="114" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k7)">46</text>
-<text x="444" y="114" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">forgeable tokens gone, floods bounded, harvest capped</text>
-
-<text x="72" y="148" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">after P2</text>
-<rect x="80" y="134" width="154" height="20" rx="2" fill="var(--k5)"/>
-<text x="244" y="148" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k5)">22</text>
-<text x="276" y="148" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">CSRF closed, IDOR closed, recovery path works again</text>
-
-<text x="72" y="182" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">after P3</text>
-<rect x="80" y="168" width="63" height="20" rx="2" fill="var(--k3)"/>
-<text x="153" y="182" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--k3)">9</text>
-<text x="185" y="182" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">PII contained, 500s bounded</text>
-
-<text x="72" y="216" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">after P4</text>
-<rect x="80" y="202" width="28" height="20" rx="2" fill="var(--accent)"/>
-<text x="118" y="216" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">4</text>
-<text x="150" y="216" style="font-family:var(--ui);font-size:10px" fill="var(--faint)">deletion honest, data atomic</text>
-
-<text x="72" y="250" text-anchor="end" style="font-family:var(--ui);font-size:11px;font-weight:600" fill="var(--ink)">after P5</text>
-<rect x="80" y="236" width="7" height="20" rx="2" fill="var(--accent)"/>
-<text x="97" y="250" style="font-family:var(--mono);font-size:11px;font-weight:600" fill="var(--accent)">1</text>
-
-<line x1="402" y1="24" x2="402" y2="266" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 4"/>
-<text x="410" y="278" style="font-family:var(--ui);font-size:10.5px;font-weight:600" fill="var(--accent)">P0 + P1 together remove over half the exploitable risk — for well under a day of work.</text>
-</svg><figcaption>Bars are to scale. The dashed line is the argument for this entire ordering: <b>if you stop reading here, do P0 today and P1 this week.</b> Everything after that is a normal engineering backlog rather than an open door.</figcaption></figure>
-
-<h2>Section 7. Decisions only you can make</h2>
-
-<p>Four items in the queue are blocked on a product choice, not a technical one. Decide before you reach them.</p>
-
-<div class="tw"><table><thead><tr><th>#</th><th>Blocks</th><th>The question</th><th>My recommendation</th></tr></thead><tbody>
-<tr><td class="rk">1</td><td class="rk">#22</td><td><strong>Deactivation semantics.</strong> Reversible by logging in, or requires explicit reactivation? Three components currently disagree</td><td><strong>Reversible by logging in</strong>. Keep <code>loginUser</code>'s behaviour, drop the check in <code>refreshAccessToken</code>, delete <code>reactivateUser</code> as unreachable-and-redundant. Simplest, and it is what most products do</td></tr>
-<tr><td class="rk">2</td><td class="rk">#34</td><td><strong>Deletion model.</strong> Hard delete, or anonymise-and-purge with a tombstone?</td><td><strong>Anonymise-and-purge.</strong> Satisfies a deletion request with no personal data left, without dangling references from other users' comments and playlists</td></tr>
-<tr><td class="rk">3</td><td class="rk">#32, #34</td><td><strong>MongoDB replica set.</strong> Transactions require one. Atlas provides it on every tier including free; a standalone local <code>mongod</code> does not</td><td>If you are on Atlas you already have it, so verify and move on. If local, run a single-node replica set rather than gating the code</td></tr>
-<tr><td class="rk">4</td><td class="rk">#41</td><td><strong>Direct uploads: worth it?</strong> Removes a whole vulnerability class and your media bandwidth, at the cost of an asset-verification step and an orphan sweep</td><td><strong>Yes for a video platform.</strong> If this stays avatars-only, skip it and keep the hardened multer from #5</td></tr>
-</tbody></table></div>
-
-<p>One more, smaller but time-sensitive:</p>
-
-<ul>
-<li><strong>#42 <code>/c/:username</code>.</strong> A reserved-word list is the cheap answer and it works, but it must stay hand-synced with <span class="src">App.tsx</span> forever. Namespacing removes the coupling permanently and is cheap <em>now</em>, expensive after you have users with usernames.</li>
-</ul>
-
-<h2>Section 8. What is already right</h2>
-
-<p>An audit is a list of problems, which is a distorted picture. Verified as correct and worth <strong>not</strong> touching:</p>
-
-<ul>
-<li><strong>Passwords are bcrypt-hashed</strong> in a <code>pre("save")</code> hook with an <code>isModified</code> guard. The guard is the part people get wrong.</li>
-<li><strong>Refresh tokens are hashed at rest and rotated on use.</strong> Beyond what most projects at this stage do.</li>
-<li><strong>Cookies are <code>httpOnly</code> + <code>secure</code> + <code>sameSite</code></strong>, and <strong>nothing</strong> writes a token to <code>localStorage</code>. Grep confirms the only <code>localStorage</code> use is the dark-mode preference. The single most common React auth mistake, avoided.</li>
-<li><strong>The CORS allowlist is exact-match.</strong> No wildcard, no <code>startsWith</code>, no regex.</li>
-<li><strong>Body size limits (<code>16kb</code>)</strong> are set on both parsers.</li>
-<li><strong><span class="src">searchUserText.controller.ts:19</span> escapes its regex correctly.</strong> The two <code>getAllVideos</code> controllers do not, which is what makes that a real finding rather than a style note.</li>
-<li><strong>Ownership is pushed into the query</strong> (<code>findOneAndUpdate({_id, owner})</code>) in three of four playlist mutations. The bug in <a href="vulnerabilities/20.silent-authorization-failures.html">V20</a> is only that the fourth does not check the result.</li>
-<li><strong><code>asyncHandler</code> wraps every controller.</strong> No route can hang on an unhandled rejection.</li>
-<li><strong>Graceful shutdown</strong> handles <code>SIGTERM</code>/<code>SIGINT</code> and closes Mongo. Genuinely uncommon.</li>
-<li><strong><code>strict: true</code></strong> in both tsconfigs.</li>
-<li><strong><span class="src">.env</span> is correctly gitignored</strong>, <span class="src">logs/</span> too, and <code>git ls-files</code> confirms no secret ever reached history.</li>
-</ul>
-
-<p>The recurring theme across all 42 findings is not carelessness. It is that a correct pattern was written once and then copied, and the copies drifted. That is precisely what items <strong>#25</strong> (validation), <strong>#26</strong> (projections), <strong>#28</strong> (pagination) and <strong>#35</strong> (service layer) exist to prevent. They replace “copy the pattern” with “call the one implementation”.</p>
-
-</div>
-
-<nav class="chain">
-<a href="index.html"><span class="d">Previous</span><span class="t">Audit index</span></a>
-<a class="nx" href="vulnerabilities/index.html"><span class="d">Next</span><span class="t">Vulnerabilities guide</span></a>
-</nav>
-</div></body></html>
+</head>
+<body>
+<main>
+<h1>Topic ranking</h1>
+<table>
+<thead><tr><th scope="col">#</th><th scope="col">Topic</th><th scope="col">Read</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Delete logs containing plaintext passwords</td><td><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a></td></tr>
+<tr><td>2</td><td>Remove request-body logging</td><td><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a></td></tr>
+<tr><td>3</td><td>Remove request bodies from error logs</td><td><a href="vulnerabilities/02.plaintext-passwords-written-to-logs.html">V02</a></td></tr>
+<tr><td>4</td><td>Remove public static-file serving</td><td><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td></tr>
+<tr><td>5</td><td>Add upload limits, file filters and random filenames</td><td><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td></tr>
+<tr><td>6</td><td>Add the upload-cleanup middleware</td><td><a href="vulnerabilities/04.unauthenticated-file-upload-to-public-directory.html">V04</a></td></tr>
+<tr><td>7</td><td>Remove dead mail service and revoke its app password</td><td><a href="vulnerabilities/15.smtp-tls-verification-disabled-and-debug-logging.html">V15</a></td></tr>
+<tr><td>8</td><td>Fix contact-form validation errors</td><td><a href="vulnerabilities/15.smtp-tls-verification-disabled-and-debug-logging.html">V15</a></td></tr>
+<tr><td>9</td><td>Make the health check public</td><td><a href="suggestions/22.health-check-should-be-public.html">S22</a></td></tr>
+<tr><td>10</td><td>Add a Suspense boundary around routes</td><td><a href="suggestions/17.missing-suspense-boundaries.html">S17</a></td></tr>
+<tr><td>11</td><td>Validate environment config and rotate JWT secrets</td><td><a href="suggestions/01.fail-fast-env-config.html">S01</a> <a href="vulnerabilities/01.hardcoded-fallback-jwt-secrets.html">V01</a></td></tr>
+<tr><td>12</td><td>Cap search results and remove exposed emails</td><td><a href="vulnerabilities/09.email-addresses-exposed-on-public-endpoints.html">V09</a> <a href="vulnerabilities/13.unbounded-pagination-and-unpaginated-search.html">V13</a></td></tr>
+<tr><td>13</td><td>Add security middleware, rate limits and CORS hardening</td><td><a href="suggestions/03.security-middleware-baseline.html">S03</a> <a href="vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a> <a href="vulnerabilities/18.cors-allows-requests-with-no-origin.html">V18</a></td></tr>
+<tr><td>14</td><td>Prevent username enumeration during login</td><td><a href="vulnerabilities/05.no-rate-limiting-on-any-endpoint.html">V05</a></td></tr>
+<tr><td>15</td><td>Add server linting and type checks</td><td><a href="suggestions/20.remove-dead-code.html">S20</a></td></tr>
+<tr><td>16</td><td>Add authorization and data-exposure tests</td><td><a href="suggestions/13.add-a-test-suite.html">S13</a></td></tr>
+<tr><td>17</td><td>One <code>apiClient</code> with interceptors</td><td><a href="suggestions/06.single-http-client-with-interceptors.html">S06</a></td></tr>
+<tr><td>18</td><td>Unified session model, cookie-only tokens</td><td><a href="suggestions/04.unify-auth-session-model.html">S04</a> <a href="vulnerabilities/16.tokens-returned-in-response-body.html">V16</a></td></tr>
+<tr><td>19</td><td>Add CSRF protection on server and client</td><td><a href="vulnerabilities/03.no-csrf-protection-with-cross-site-cookies.html">V03</a> <a href="vulnerabilities/18.cors-allows-requests-with-no-origin.html">V18</a></td></tr>
+<tr><td>20</td><td>Add optional authentication and remove userId query parameters</td><td><a href="suggestions/05.optional-auth-middleware.html">S05</a> <a href="vulnerabilities/07.unauthenticated-write-to-any-users-watch-history.html">V07</a></td></tr>
+<tr><td>21</td><td>Account status + <code>tokenVersion</code> in the auth middleware</td><td><a href="vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a> <a href="vulnerabilities/10.password-change-does-not-revoke-sessions.html">V10</a></td></tr>
+<tr><td>22</td><td>Unify account deactivation behavior</td><td><a href="vulnerabilities/17.auth-middleware-ignores-account-status.html">V17</a></td></tr>
+<tr><td>23</td><td>Refresh-token rotation grace window</td><td><a href="suggestions/14.fix-refresh-token-rotation-race.html">S14</a></td></tr>
+<tr><td>24</td><td>Enforce <code>isPublished</code> in <code>getVideoById</code></td><td><a href="vulnerabilities/11.unpublished-videos-readable-by-id.html">V11</a></td></tr>
+<tr><td>25</td><td>Zod validation at every route boundary</td><td><a href="suggestions/02.central-validation-layer.html">S02</a> <a href="vulnerabilities/14.weak-registration-validation.html">V14</a> <a href="vulnerabilities/12.nosql-operator-injection.html">V12</a> <a href="suggestions/21.content-length-limits.html">S21</a></td></tr>
+<tr><td>26</td><td>Use allowlisted user projections</td><td><a href="vulnerabilities/08.user-object-overexposure.html">V08</a> <a href="vulnerabilities/09.email-addresses-exposed-on-public-endpoints.html">V09</a></td></tr>
+<tr><td>27</td><td>Filter deactivated/suspended in <code>fetchUserById</code></td><td><a href="vulnerabilities/08.user-object-overexposure.html">V08</a></td></tr>
+<tr><td>28</td><td>Shared pagination contract, clamped at 100</td><td><a href="suggestions/09.shared-pagination-contract.html">S09</a> <a href="vulnerabilities/13.unbounded-pagination-and-unpaginated-search.html">V13</a></td></tr>
+<tr><td>29</td><td>Fix the silent-success writes</td><td><a href="vulnerabilities/20.silent-authorization-failures.html">V20</a></td></tr>
+<tr><td>30</td><td>Standardize API responses</td><td><a href="suggestions/16.consistent-response-envelope.html">S16</a></td></tr>
+<tr><td>31</td><td>Indexes + unique constraints</td><td><a href="suggestions/07.database-indexes-and-unique-constraints.html">S07</a></td></tr>
+<tr><td>32</td><td>Transactional cascade deletes</td><td><a href="suggestions/12.atomic-cascade-deletes.html">S12</a></td></tr>
+<tr><td>33</td><td>Cloudinary asset lifecycle</td><td><a href="suggestions/19.cloudinary-asset-lifecycle.html">S19</a></td></tr>
+<tr><td>34</td><td>Make account deletion actually delete</td><td><a href="vulnerabilities/06.account-deletion-is-a-noop.html">V06</a></td></tr>
+<tr><td>35</td><td>Service layer for the visibility rules</td><td><a href="suggestions/08.service-layer-extraction.html">S08</a></td></tr>
+<tr><td>36</td><td><code>&lt;RequireAuth&gt;</code> instead of the global loading gate</td><td><a href="suggestions/18.client-loading-gate-blocks-public-pages.html">S18</a></td></tr>
+<tr><td>37</td><td>Structured logging: redaction, request IDs, levels</td><td><a href="suggestions/11.structured-logging-with-redaction.html">S11</a></td></tr>
+<tr><td>38</td><td>Deterministic feed</td><td><a href="suggestions/15.deterministic-feed-pagination.html">S15</a></td></tr>
+<tr><td>39</td><td>Remove the dead privilege fields</td><td><a href="vulnerabilities/19.dead-privilege-fields.html">V19</a></td></tr>
+<tr><td>40</td><td>Delete the rest of the dead code</td><td><a href="suggestions/20.remove-dead-code.html">S20</a></td></tr>
+<tr><td>41</td><td>Direct-to-Cloudinary signed uploads</td><td><a href="suggestions/10.direct-to-cloudinary-uploads.html">S10</a></td></tr>
+<tr><td>42</td><td>Namespace channel pages under <code>/c/:username</code></td><td><a href="vulnerabilities/12.nosql-operator-injection.html">V12</a></td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>
