@@ -23,6 +23,9 @@ const submitContactForm = asyncHandler(async (req, res) => {
       .status(200)
       .json(new ApiResponse(200, formData, "MAIL SENT SUCCESSFULLY"));
   } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
     throw new ApiError(500, "CAN NOT CONNECT TO MAIL SERVER");
   }
 });

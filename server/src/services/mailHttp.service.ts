@@ -42,6 +42,9 @@ class HttpMailService {
 
       await response.json().catch(() => ({}));
     } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
       throw new ApiError(500, "Failed to send email. Please try again later.");
     }
   }
