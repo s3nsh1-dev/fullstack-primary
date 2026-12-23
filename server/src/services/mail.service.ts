@@ -1,6 +1,5 @@
 import nodemailer, { type Transporter, type SendMailOptions } from "nodemailer";
 import env from "../utils/dotenvHelper";
-import { logService } from "./logger.service";
 
 class NodemailerClass {
   private transporter: Transporter;
@@ -23,28 +22,13 @@ class NodemailerClass {
         rejectUnauthorized: false,
         checkServerIdentity: () => undefined,
       },
-      logger: true,
-      debug: true,
     } as any);
   }
   verifyMailConnection = async () => {
-    const value = {
-      host: env.GMAIL_SMTP_HOST,
-      port: env.GMAIL_SMTP_PORT,
-      user: env.GMAIL_AUTH_USER_PROVIDER,
-    };
     try {
       await this.transporter.verify();
-      logService.info("SMTP CONNECTION VERIFIED SUCCESSFULLY", value);
     } catch (error: any) {
       const errorMessage = error?.message || "Unknown error";
-      const errorCode = error?.code || "UNKNOWN";
-      logService.error("SMTP connection failed", {
-        ...value,
-        error: errorMessage,
-        code: errorCode,
-        stack: error?.stack,
-      });
       if (
         errorMessage.includes("Connection closed") ||
         errorMessage.includes("ECONNRESET")
@@ -95,28 +79,16 @@ You can reply directly to this email to respond to ${data.name}.
     };
 
     try {
-      const info = await this.transporter.sendMail(mailOptions);
-      logService.info("Email sent successfully", {
-        messageId: info.messageId,
-        to: mailOptions.to,
-        subject: mailOptions.subject,
-        from: data.email,
-      });
+      await this.transporter.sendMail(mailOptions);
     } catch (error) {
-      logService.error("Failed to send email", error, {
-        to: mailOptions.to,
-        subject: mailOptions.subject,
-        from: data.email,
-      });
       throw new Error("Failed to send email. Please try again later.");
     }
   }
   async close(): Promise<void> {
     try {
       this.transporter.close();
-      logService.info("SMTP transporter closed");
-    } catch (error) {
-      logService.error("Error closing SMTP transporter", error);
+    } catch {
+      // ignore
     }
   }
 }

@@ -1,7 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import env from "./dotenvHelper";
 import { promises as fs } from "fs";
-import { logService } from "../services/logger.service";
 
 /**
  * We can see the CLOUDINARY info like
@@ -25,14 +24,10 @@ const uploadOnCloudinary = async (
       resource_type: "auto",
       folder: folderName,
     });
-    fs.unlink(localFilePath).catch((error) => {
-      logService.info("SUCCESS: ISSUE IN FILE DELETION", error);
-    });
+    fs.unlink(localFilePath).catch(() => {});
     return response;
   } catch (error) {
-    await fs.unlink(localFilePath).catch((error) => {
-      logService.info("FAILED: ISSUE IN FILE DELETION", error);
-    });
+    await fs.unlink(localFilePath).catch(() => {});
   }
 };
 
