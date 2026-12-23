@@ -58,7 +58,6 @@ Playtube is an entertainment and interactive service platform that combines vide
 - Homepage with channel information
 - Search functionality across users and content
 - Health check endpoints for monitoring
-- Request logging middleware
 - Cloudinary integration for media storage
 
 ## 🛠️ Tech Stack
@@ -85,7 +84,6 @@ Playtube is an entertainment and interactive service platform that combines vide
 - **File Upload**: Multer 2.0.2
 - **Cloud Storage**: Cloudinary 2.7.0
 - **Email Service**: Nodemailer 7.0.12
-- **Logging**: Winston 3.19.0
 - **Validation**: express-validator 7.3.1
 - **Language**: TypeScript 5.8.3
 
@@ -137,11 +135,9 @@ fullstack-primary/
     │   ├── middleware/    # Express middleware
     │   │   ├── auth.middleware.ts      # JWT authentication
     │   │   ├── multer.middleware.ts    # File upload handling
-    │   │   ├── requestLogger.middleware.ts # Request logging
     │   │   ├── error.middleware.ts     # Error handling & 404 handler
     │   │   └── imageRemoval.middleware.ts  # Image cleanup
     │   ├── services/      # Business logic services
-    │   │   ├── logger.service.ts  # Winston logging service
     │   │   └── mail.service.ts   # Email service
     │   ├── utils/         # Utility functions
     │   │   ├── dotenvHelper.ts   # Environment variable management
@@ -350,18 +346,17 @@ http://localhost:3001/api/v1
 ### Backend Architecture
 
 - **MVC Pattern**: Controllers handle requests, Models define data structure, Routes define endpoints
-- **Middleware Chain**: Authentication, file upload, logging, error handling
-- **Service Layer**: Business logic separated into services (logger, mail)
+- **Middleware Chain**: Authentication, file upload, error handling
+- **Service Layer**: Business logic separated into services (mail)
 - **Utility Layer**: Reusable functions for common operations
 - **Error Handling**: Production-grade centralized error handling middleware
   - Handles custom ApiError instances
   - Handles Mongoose errors (ValidationError, CastError, DuplicateKeyError)
   - Handles JWT authentication errors
   - Handles express-validator validation errors
-  - Handles generic errors with appropriate logging
+  - Handles generic errors
   - Returns consistent error responses matching ApiResponse format
   - Includes stack traces only in development mode
-  - Comprehensive error logging with Winston
 - **Response Standardization**: Consistent API responses using ApiResponse class
 
 ### Frontend Architecture
@@ -404,9 +399,8 @@ The application implements a comprehensive error handling system:
   - **Mongoose Errors**: Automatically handles validation, cast, and duplicate key errors
   - **JWT Errors**: Handles token expiration and invalid token errors
   - **Validation Errors**: Processes express-validator errors with detailed field information
-  - **Generic Errors**: Catches and handles unexpected errors with appropriate logging
+  - **Generic Errors**: Catches and handles unexpected errors
   - **404 Handler**: Returns consistent 404 responses for undefined routes
-  - **Logging**: All errors are logged with appropriate levels (warn for 4xx, error for 5xx)
   - **Security**: Stack traces are only included in development mode
   - **Consistent Responses**: All errors follow the same response format as successful responses
 

@@ -18,14 +18,13 @@ type EnvVariableType = {
   CLOUDINARY_API_KEY: string;
   CLOUDINARY_API_SECRET: string;
   CLOUDINARY_CLOUD_NAME: string;
-  // configuration for nodemailer and winston
+  // configuration for nodemailer
   GMAIL_SMTP_HOST: string;
   GMAIL_SMTP_PORT: number;
   GMAIL_SMTP_SECURE: boolean;
   GMAIL_PASSWORD: string;
   GMAIL_AUTH_USER_PROVIDER: string;
   RECIPIENT_MAIL_ID: string;
-  LOG_LEVEL: string;
   // configuration for HTTP email provider
   EMAIL_PROVIDER_API_KEY: string;
   EMAIL_PROVIDER_API_URL: string;
@@ -53,14 +52,13 @@ const env: EnvVariableType = {
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || "0",
   CLOUDINARY_CLOUD_NAME:
     process.env.CLOUDINARY_CLOUD_NAME || "cloudinary_user_name",
-  // configuration for nodemailer and winston
+  // configuration for nodemailer
   GMAIL_SMTP_HOST: process.env.GMAIL_SMTP_HOST || "",
   GMAIL_SMTP_PORT: Number(process.env.GMAIL_SMTP_PORT) || 123,
   GMAIL_SMTP_SECURE: process.env.GMAIL_SMTP_SECURE === "true",
   GMAIL_AUTH_USER_PROVIDER: process.env.GMAIL_AUTH_USER_PROVIDER || "",
   GMAIL_PASSWORD: String(process.env.GMAIL_PASSWORD),
   RECIPIENT_MAIL_ID: process.env.RECIPIENT_MAIL_ID || "",
-  LOG_LEVEL: process.env.LOG_LEVEL || "info",
   // configuration for HTTP email provider
   EMAIL_PROVIDER_API_KEY: process.env.EMAIL_PROVIDER_API_KEY || "",
   EMAIL_PROVIDER_API_URL:

@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import ApiError from "../utils/ApiError";
-import { logService } from "../services/logger.service";
 import env from "../utils/dotenvHelper";
 
 /**
@@ -142,51 +141,18 @@ export const errorHandler = (
       errors: error.errors,
       statusCode: error.statusCode,
     };
-
-    // Log warning for client errors (4xx), error for server errors (5xx)
-    if (error.statusCode >= 500) {
-      logService.error("API Error", error, {
-        path: req.path,
-        method: req.method,
-        // ip: req.ip,
-        // userAgent: req.get("user-agent"),
-      });
-    } else {
-      logService.warn("API Error", {
-        message: error.message,
-        statusCode: error.statusCode,
-        path: req.path,
-        method: req.method,
-        ip: req.ip,
-      });
-    }
   }
   // Handle Mongoose Validation Error
   else if (error instanceof mongoose.Error.ValidationError) {
     errorResponse = handleMongooseValidationError(error);
-    logService.warn("Mongoose Validation Error", {
-      errors: errorResponse.errors,
-      path: req.path,
-      method: req.method,
-    });
   }
   // Handle Mongoose Cast Error
   else if (error instanceof mongoose.Error.CastError) {
     errorResponse = handleMongooseCastError(error);
-    logService.warn("Mongoose Cast Error", {
-      message: (error as any).message,
-      path: req.path,
-      method: req.method,
-    });
   }
   // Handle Mongoose Duplicate Key Error
   else if (error.code === 11000 || error.code === 11001) {
     errorResponse = handleMongooseDuplicateKeyError(error);
-    logService.warn("Mongoose Duplicate Key Error", {
-      message: errorResponse.message,
-      path: req.path,
-      method: req.method,
-    });
   }
   // Handle JWT Errors
   else if (
@@ -194,21 +160,10 @@ export const errorHandler = (
     error.name === "TokenExpiredError"
   ) {
     errorResponse = handleJWTError(error);
-    logService.warn("JWT Error", {
-      name: error.name,
-      message: error.message,
-      path: req.path,
-      method: req.method,
-    });
   }
   // Handle express-validator errors
   else if (error.array || (error.errors && Array.isArray(error.errors))) {
     errorResponse = handleValidationError(error);
-    logService.warn("Validation Error", {
-      errors: errorResponse.errors,
-      path: req.path,
-      method: req.method,
-    });
   }
   // Handle generic errors
   else {
@@ -223,26 +178,6 @@ export const errorHandler = (
       message,
       statusCode,
     };
-
-    // Log all server errors with full details
-    if (statusCode >= 500) {
-      logService.error("Unhandled Error", error, {
-        path: req.path,
-        method: req.method,
-        // ip: req.ip,
-        // userAgent: req.get("user-agent"),
-        body: req.body,
-        query: req.query,
-        params: req.params,
-      });
-    } else {
-      logService.warn("Client Error", {
-        message: error.message,
-        statusCode,
-        path: req.path,
-        method: req.method,
-      });
-    }
   }
 
   // Include stack trace only in development
@@ -273,13 +208,6 @@ export const notFoundHandler = (
     404,
     `ROUTE NOT FOUND - ${req.method} ${req.originalUrl}`
   );
-
-  logService.warn("Route Not Found", {
-    method: req.method,
-    url: req.originalUrl,
-    // ip: req.ip,
-    // userAgent: req.get("user-agent"),
-  });
 
   next(error);
 };

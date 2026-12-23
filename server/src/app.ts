@@ -17,7 +17,6 @@ import feedRouter from "./routes/feed.route";
 import viewRouter from "./routes/view.route";
 import { contactRouter } from "./routes/contact.route";
 import { searchUserTextRouter } from "./routes/searchUserText.route";
-import { requestLogger } from "./middleware/requestLogger.middleware";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 import ApiError from "./utils/ApiError";
 
@@ -49,7 +48,6 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(express.json({ limit: "16kb" }));
 app.use(express.static("public"));
 app.use(cookieParser());
-app.use(requestLogger);
 
 //routes declaration
 app.use("/api/v1/users", userRouter);

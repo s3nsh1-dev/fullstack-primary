@@ -3,7 +3,6 @@ import ApiResponse from "../../utils/ApiResponse";
 import { User } from "../../models/user.model";
 import { asyncHandler } from "../../utils/asyncHandler";
 import { Document } from "mongoose";
-import { logService } from "../../services/logger.service";
 
 export const updateUsersWithPublicId = asyncHandler(async (req, res) => {
   const users = (await User.find().select(
@@ -31,9 +30,8 @@ async function applyLogicOnIndividualUser(user: IUser) {
     if (publicIdAvatar) user.avatarPublicId = publicIdAvatar;
 
     await user.save();
-  } catch (e: unknown) {
-    const err = e as Error;
-    logService.error(`Failed for user: ${user.username}`, err.message);
+  } catch {
+    // ignore failed updates for individual users
   }
 }
 
